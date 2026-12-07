@@ -1,0 +1,289 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #fff9fb;
+    color: #4a4044;
+}
+
+.store-header {
+    background: linear-gradient(135deg, #ffb6c1, #ff8da1);
+    color: white;
+    padding: 1.8rem 1rem;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(255, 182, 193, 0.3);
+}
+
+.store-header h1 {
+    margin: 0;
+    font-size: 1.6rem;
+}
+
+.store-header p {
+    margin: 4px 0 0 0;
+    font-size: 0.85rem;
+}
+
+/* Navigasi Tab / Slide */
+.nav-tabs {
+    display: flex;
+    background: #ffffff;
+    border-bottom: 2px solid #ffe4e6;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 12px;
+    background: #fff;
+    border: none;
+    font-weight: bold;
+    color: #d87093;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: 0.2s;
+}
+
+.tab-btn.active {
+    background: #fff0f3;
+    border-bottom: 3px solid #ff69b4;
+    color: #d81b60;
+}
+
+.main-container {
+    max-width: 620px;
+    margin: 20px auto 40px auto;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(255, 182, 193, 0.15);
+    border: 1px solid #ffe4e6;
+}
+
+.slide-section h2 {
+    color: #d81b60;
+    font-size: 1.25rem;
+    margin-top: 0;
+    margin-bottom: 4px;
+}
+
+.slide-section h3 {
+    color: #d87093;
+    font-size: 1rem;
+    margin-bottom: 4px;
+}
+
+.section-desc {
+    font-size: 0.85rem;
+    color: #666;
+    margin-top: 0;
+    margin-bottom: 15px;
+}
+
+.bestseller-badge {
+    background: #fff0f3;
+    color: #d81b60;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 0.82rem;
+    margin-bottom: 12px;
+    border: 1px dashed #ffb6c1;
+}
+
+.food-card {
+    display: flex;
+    gap: 12px;
+    background: #fff9fb;
+    border: 1px solid #ffe4e6;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    align-items: center;
+}
+
+.food-icon {
+    font-size: 2rem;
+    background: #ffe4e6;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.food-details {
+    flex: 1;
+}
+
+.food-details strong {
+    font-size: 0.9rem;
+    color: #333;
+    display: block;
+}
+
+.food-details .price {
+    color: #ff4757;
+    font-weight: bold;
+    font-size: 0.85rem;
+}
+
+.food-details p {
+    font-size: 0.75rem;
+    color: #777;
+    margin: 2px 0;
+}
+
+.select-check {
+    font-size: 0.78rem;
+    color: #d87093;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-block;
+    margin-top: 4px;
+}
+
+/* Katalog Grid Lengkap */
+.catalog-grid-section {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.catalog-box {
+    flex: 1;
+    background: #fff9fb;
+    border: 1px solid #ffe4e6;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.catalog-box strong {
+    font-size: 0.88rem;
+    color: #d87093;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.item-list-check {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.8rem;
+}
+
+.banner-po-promo {
+    background: linear-gradient(135deg, #fff0f3, #ffe4e6);
+    border: 1px solid #ffb6c1;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    margin-top: 20px;
+}
+
+.banner-po-promo h3 {
+    margin: 0 0 5px 0;
+    color: #d81b60;
+    font-size: 1rem;
+}
+
+.banner-po-promo p {
+    font-size: 0.8rem;
+    color: #555;
+    margin: 0 0 10px 0;
+}
+
+.btn-goto-custom {
+    padding: 8px 16px;
+    background: #ff69b4;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 0.8rem;
+}
+
+.custom-group {
+    background: #fff9fb;
+    border: 1px solid #ffe4e6;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.custom-group h3 {
+    font-size: 0.9rem;
+    color: #d87093;
+    margin-top: 0;
+}
+
+.grid-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    font-size: 0.8rem;
+    margin-top: 6px;
+}
+
+.divider {
+    border: 0;
+    border-top: 1px solid #ffe4e6;
+    margin: 20px 0;
+}
+
+.checkout-section {
+    background: #fff9fb;
+    border: 1px solid #ffe4e6;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.checkout-section h3 {
+    color: #d81b60;
+    font-size: 1rem;
+    margin-top: 0;
+}
+
+.input-time {
+    width: 100%;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #ffb6c1;
+    font-size: 0.9rem;
+    box-sizing: border-box;
+}
+
+.pay-options {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.82rem;
+}
+
+.btn-checkout {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #ff69b4, #ff4757);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 15px;
+    box-shadow: 0 3px 10px rgba(255, 71, 87, 0.3);
+}
+
+.receipt-card {
+    background: #fff0f3;
+    border: 1px dashed #ffb6c1;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
