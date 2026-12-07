@@ -277,3 +277,13 @@ textarea.fld{border-radius:16px;resize:vertical}
 .rt.lock .rt-n b{color:#e0b100}
 .rt-ok{font-size:13px;font-weight:700;color:#3d8a14;margin:6px 0 12px}
 .rt-ok[hidden]{display:none}
+
+/* ===== Tampilan penuh: tanpa bingkai iPhone di layar lebar (taruh paling bawah) ===== */
+@media (min-width:600px){
+  body{display:block;background:var(--bg);min-height:100vh}
+  .phone{position:static;width:100%;max-width:none;height:auto;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;overflow:visible;transform:none}
+  .phone::before{display:none}
+  .scroll{height:auto;overflow:visible}
+  .app{margin:0 auto;padding-top:20px}
+  .nav,.sheet,.toast{position:fixed}
+}
