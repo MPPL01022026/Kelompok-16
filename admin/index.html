@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#fbc9d6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Racik Box">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kedai Wulan · Admin</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;600;700&family=DM+Serif+Display&family=Lilita+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Annapurna+SIL:wght@400;700&family=Inclusive+Sans:wght@300..700&family=Inder&family=Inter:wght@400;500;700&family=Jua&family=Kulim+Park:wght@400;700&family=Lalezar&family=Margarine&family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&family=Pacifico&family=Libre+Barcode+39+Extended&family=Lexend:wght@600&family=Oxygen:wght@400&family=Palanquin+Dark:wght@400;700&family=Parastoo:wght@400&family=Pathway+Extreme:wght@500&family=Patrick+Hand&family=Petrona:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="phone">
+  <div class="scroll" id="view"></div>
+  <nav class="nav"><div id="nav"></div></nav>
+  <div class="toast" id="toast"></div>
+</div>
+<script src="../core.js"></script>
+<script src="../js/api.js"></script>
+<script src="pages/login.js"></script>
+<script src="pages/beranda.js"></script>
+<script src="pages/pesanan.js"></script>
+<script src="pages/stok.js"></script>
+<script>
+window.NAV=[["beranda","Beranda","🏠"],["pesanan","Pesanan","🛍️"],["stok","Stok","▦"]];window.HOME="beranda";window.AUTH={page:"login",check:function(){return Api.sudahLogin()}};window.NAVCLASS="admin";
+boot()
+</script>
+</body>
+</html>
