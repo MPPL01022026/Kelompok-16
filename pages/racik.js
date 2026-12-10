@@ -8,7 +8,8 @@ html:`<div class="app">
   <div class="card">
     <div class="row"><h2>Pratinjau Langsung</h2><button class="btn2d" id="b2d">2D</button></div>
     <div class="stage" id="stage">
-      <svg viewBox="0 0 150 120" aria-label="Pratinjau mochi">
+      <img id="previewImg" class="preview-img" src="ICON MOCHI N LUCKCHUP/ICON MOCHI/coklat.png" alt="Pratinjau mochi Coklat" hidden>
+      <svg id="previewSvg" viewBox="0 0 150 120" aria-label="Pratinjau mochi" hidden>
         <ellipse cx="75" cy="108" rx="48" ry="7" fill="#000" opacity=".12"/>
         <path id="skin" d="M22 72 C22 36 50 14 78 14 C108 14 130 38 130 72 C130 96 108 106 76 106 C44 106 22 96 22 72Z" fill="#7b4a3a"/>
         <path id="fill" d="M92 40 C112 42 126 56 124 76 C120 92 100 98 88 92 C80 80 80 56 92 40Z" fill="#fff6e8"/>
@@ -34,8 +35,7 @@ html:`<div class="app">
     <div class="lbl">Varian Kulit</div>
     <div class="grid" id="skins"></div>
     <hr>
-    <div class="step"><div class="num">02</div><div><b>Racik setiap box</b><span>Pilih box lalu atur kombinasinya</span></div></div>
-    <div class="lbl">Kemasan</div>
+    <div class="step"><div class="num">03</div><div><b>Kemasan</b><span>Pilih kemasan untuk pesananmu</span></div></div>
     <div class="grid two" id="packs"></div>
     <div class="total" style="margin-top:18px">
       <small id="totLbl">Total Harga 1 Box</small>
@@ -50,6 +50,19 @@ init:function(){
 var FILLS=["Coklat","Strawberry","Mangga","Krim Putih","Krim Keju","Krim Oreo","Krim Milo","Krim Coklat"];
 var SKINS=["Coklat","Strawberry","Mangga","Krim Putih","Krim Keju","Krim Oreo"];
 var COL={"Coklat":"#7b4a3a","Strawberry":"#f46d92","Mangga":"#ffb52e","Krim Putih":"#fff6e8","Krim Keju":"#ffe08a","Krim Oreo":"#d9d2d0","Krim Milo":"#c49a6c","Krim Coklat":"#a8664d"};
+
+// Nama file disesuaikan dengan isi folder ICON MOCHI.
+// Pilihan yang belum mempunyai foto tetap memakai pratinjau 2D sebagai cadangan.
+var IMG={
+  "Coklat":"coklat.png",
+  "Strawberry":"strawberry.png",
+  "Mangga":"mangga.png",
+  "Krim Putih":"marshmallowcream.png",
+  "Krim Oreo":"oreo.png",
+  "Krim Coklat":"chococream.png"
+};
+var IMG_PATH="ICON MOCHI N LUCKCHUP/ICON MOCHI/";
+
 var PACKS={"Box isi 6":{n:6,p:98000},"Box isi 12":{n:12,p:185000},"Gift Box":{n:6,p:120000}};
 var TYPES=["Mochi","Lukchup"];
 var MAXQ=10,MAXF=6;
@@ -57,13 +70,30 @@ var boxes=[mk()],cur=0;
 function mk(t){return{type:t||"Mochi",fills:["Coklat"],skin:"Coklat",pack:"Box isi 6"}}
 function $(i){return document.getElementById(i)}
 function rp(n){return "Rp "+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,".")}
-function mkBtns(el,list,isOn,fn,dis){
+function mkBtns(el,list,isOn,fn,dis,withImages){
   el.innerHTML="";
   list.forEach(function(x){
     var b=document.createElement("button");
-    b.className="chip"+(isOn(x)?" on":"");b.textContent=x;
+    var file=withImages&&IMG[x]?IMG_PATH+IMG[x]:null;
+    b.className="chip"+(isOn(x)?" on":"")+(file?" has-image":"");
+    if(file){
+      var im=document.createElement("img");
+      im.className="chip-img";
+      im.src=file;
+      im.alt=x;
+      im.loading="lazy";
+      im.onerror=function(){b.classList.remove("has-image");im.remove();b.textContent=x};
+      var label=document.createElement("span");
+      label.className="chip-label";
+      label.textContent=x;
+      b.appendChild(im);
+      b.appendChild(label);
+    }else{
+      b.textContent=x;
+    }
     if(dis&&dis(x))b.disabled=true;
-    b.onclick=function(){fn(x)};el.appendChild(b);
+    b.onclick=function(){fn(x)};
+    el.appendChild(b);
   });
 }
 function render(){
@@ -81,14 +111,32 @@ function render(){
     if(i>-1){if(b.fills.length>1)b.fills.splice(i,1);else toast("Pilih minimal 1 isian")}
     else if(b.fills.length<MAXF)b.fills.push(x);else toast("Maksimal 6 jenis dalam satu box");
     render();
-  });
-  mkBtns($("skins"),SKINS,function(x){return b.skin===x},function(x){b.skin=x;render()});
+  },null,true);
+  mkBtns($("skins"),SKINS,function(x){return b.skin===x},function(x){b.skin=x;render()},null,true);
   mkBtns($("packs"),Object.keys(PACKS),function(x){return b.pack===x},function(x){b.pack=x;render()});
   var tot=boxes.reduce(function(s,x){return s+PACKS[x.pack].p},0);
   $("price").textContent=rp(tot);
   $("totLbl").textContent="Total Harga "+boxes.length+" Box";
-  $("skin").setAttribute("fill",COL[b.skin]);
-  $("fill").setAttribute("fill",COL[b.fills[0]]);
+
+  // Foto pratinjau mengikuti isian/rasa pertama yang dipilih.
+  var previewFile=IMG[b.fills[0]];
+  if(previewFile){
+    $("previewImg").onerror=function(){
+      $("previewImg").hidden=true;
+      $("previewSvg").hidden=false;
+      $("skin").setAttribute("fill",COL[b.skin]);
+      $("fill").setAttribute("fill",COL[b.fills[0]]);
+    };
+    $("previewImg").src=IMG_PATH+previewFile;
+    $("previewImg").alt="Mochi "+b.fills[0];
+    $("previewImg").hidden=false;
+    $("previewSvg").hidden=true;
+  }else{
+    $("previewImg").hidden=true;
+    $("previewSvg").hidden=false;
+    $("skin").setAttribute("fill",COL[b.skin]);
+    $("fill").setAttribute("fill",COL[b.fills[0]]);
+  }
   $("ptype").textContent=b.type;
   $("pname").textContent=b.skin+" + "+b.fills.join(" + ");
   $("pcount").textContent=PACKS[b.pack].n+" buah dalam "+b.pack.toLowerCase();

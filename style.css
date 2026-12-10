@@ -287,3 +287,42 @@ textarea.fld{border-radius:16px;resize:vertical}
   .app{margin:0 auto;padding-top:20px}
   .nav,.sheet,.toast{position:fixed}
 }
+
+/* ===== Foto mochi pada tombol rasa dan pratinjau racikan ===== */
+.chip.has-image{
+  min-height:88px;
+  padding:7px 4px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  text-transform:none;
+}
+.chip-img{
+  display:block;
+  width:48px;
+  height:48px;
+  object-fit:contain;
+}
+.chip-label{
+  display:block;
+  font:700 10px/1.25 "DM Sans",sans-serif;
+  text-align:center;
+}
+.stage .preview-img{
+  display:block;
+  width:100%;
+  height:100%;
+  padding:7px;
+  object-fit:contain;
+  border-radius:6px;
+}
+.stage .preview-img[hidden],
+.stage svg[hidden]{
+  display:none !important;
+}
+.stage.flip .preview-img{
+  transform:rotateY(180deg);
+  transition:transform .4s;
+}
