@@ -60,7 +60,7 @@ hr{border:0;border-top:1px solid var(--pink);margin:14px 0;opacity:.7}
 /* Tampilan bingkai iPhone saat dibuka di laptop / layar lebar */
 @media (min-width:600px){
   body{background:var(--page);align-items:center;min-height:100vh}
-  .phone{position:relative;width:390px;height:844px;max-height:calc(100vh - 32px);margin:16px 0;border:10px solid #1c1c1e;border-radius:52px;overflow:hidden;transform:translateZ(0);box-shadow:0 20px 60px rgba(0,0,0,.25);background:var(--bg)}
+  .phone{position:relative;width:390px;height:min(844px,calc(100vh - 24px));max-height:calc(100vh - 24px);margin:12px 0;border:10px solid #1c1c1e;border-radius:52px;overflow:hidden;transform:translateZ(0);box-shadow:0 20px 60px rgba(0,0,0,.25);background:var(--bg)}
   .phone::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:110px;height:28px;background:#1c1c1e;border-radius:20px;z-index:40}
   .scroll{height:100%;overflow-y:auto;scrollbar-width:none}
   .scroll::-webkit-scrollbar{display:none}
