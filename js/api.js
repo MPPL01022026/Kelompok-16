@@ -13,27 +13,30 @@ window.Api=(function(){
   // false = tampilkan KEADAAN KOSONG seperti aplikasi baru yang belum punya pesanan
   var DEMO=true;
   function ymd(n){var x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+"-"+("0"+(x.getMonth()+1)).slice(-2)+"-"+("0"+x.getDate()).slice(-2)}
+  function mnt(n){return new Date(Date.now()-n*60000).toISOString()}
   function ts(n,h,m){var x=new Date();x.setDate(x.getDate()+n);x.setHours(h,m,0,0);return x.toISOString()}
   // LOGIN CONTOH (belum aman). Nanti diganti Supabase Auth.
   var DEMO_EMAIL="admin@kedaiwulan.com",DEMO_PW="wulan123",KEY="kw_admin";
   function simpan(v,ingat){try{sessionStorage.removeItem(KEY);localStorage.removeItem(KEY);if(v)(ingat?localStorage:sessionStorage).setItem(KEY,"1")}catch(e){}}
   function ada(){try{return !!(sessionStorage.getItem(KEY)||localStorage.getItem(KEY))}catch(e){return false}}
   var orders=DEMO?[
-    {id:"o1",no:"KW-012",name:"Kirana T.",wa:"6281200000001",box:3,flavors:["Strawberry","Matcha","Choco"],date:ymd(0),time:"10:00",pay:"QRIS",payStatus:"verifikasi",status:"menunggu",total:285000,dpRequired:true,tx:"QR2605KW012",paidAt:ts(0,10,42)},
-    {id:"o2",no:"KW-012",name:"Lia B.",wa:"6281200000002",box:3,flavors:["Strawberry","Matcha","Choco"],date:ymd(0),time:"13:00",pay:"QRIS",payStatus:"terbayar",status:"diproses",total:285000,dpRequired:false,tx:"QR2605KW013",paidAt:ts(0,10,42)},
-    {id:"o3",no:"KW-012",name:"Salsa U.",wa:"6281200000003",box:3,flavors:["Strawberry","Matcha","Choco"],date:ymd(1),time:"09:00",pay:"QRIS",payStatus:"kedaluwarsa",status:"batal",total:142000,dpRequired:false,tx:"QR2605KW014",paidAt:ts(-1,9,5)},
-    {id:"o5",no:"KW-016",name:"Dewi A.",wa:"6281200000005",box:3,flavors:["Strawberry","Matcha","Choco"],date:ymd(0),time:"15:00",pay:"QRIS",payStatus:"ditolak",status:"batal",alasan:"Bukti pembayaran ditolak",total:285000,dpRequired:false,tx:"QR2605KW016",paidAt:ts(0,8,15)},
-    {id:"o4",no:"KW-015",name:"Rani P.",wa:"6281200000004",box:2,flavors:["Mangga","Oreo"],date:ymd(1),time:"11:00",pay:"Cash",payStatus:"tunai",status:"menunggu",total:98000,dpRequired:false}
+    {id:"o1",dikirim:mnt(5),no:"KW-012",name:"Kirana T.",wa:"6281200000001",box:3,flavors:["Strawberry","Matcha","Choco"],date:ymd(0),time:"10:00",pay:"QRIS",payStatus:"verifikasi",status:"menunggu",total:285000,dpRequired:true,po:true,tx:"QR2605KW012",paidAt:mnt(8)},
+    {id:"o2",dikirim:mnt(60),no:"KW-012",name:"Lia B.",wa:"6281200000002",box:3,flavors:["Strawberry","Matcha","Choco"],date:ymd(0),time:"13:00",pay:"QRIS",payStatus:"terbayar",status:"diproses",total:285000,dpRequired:false,tx:"QR2605KW013",paidAt:mnt(70)},
+    {id:"o3",dikirim:mnt(40),no:"KW-012",name:"Salsa U.",wa:"6281200000003",box:3,flavors:["Strawberry","Matcha","Choco"],date:ymd(1),time:"09:00",pay:"QRIS",payStatus:"kedaluwarsa",status:"batal",total:142000,dpRequired:false,tx:"QR2605KW014",paidAt:ts(-1,9,5)},
+    {id:"o5",dikirim:mnt(90),no:"KW-016",name:"Dewi A.",wa:"6281200000005",box:3,flavors:["Strawberry","Matcha","Choco"],date:ymd(0),time:"15:00",pay:"QRIS",payStatus:"ditolak",status:"batal",alasan:"Bukti pembayaran ditolak",total:285000,dpRequired:false,tx:"QR2605KW016",paidAt:mnt(95)},
+    {id:"o4",dikirim:mnt(20),no:"KW-015",name:"Rani P.",wa:"6281200000004",box:2,flavors:["Mangga","Oreo"],date:ymd(1),time:"11:00",pay:"Cash",payStatus:"tunai",status:"menunggu",total:98000,dpRequired:false}
   ]:[];
   // Aturan: pembayaran kedaluwarsa = pesanan otomatis dibatalkan
-  function rapikan(){orders.forEach(function(o){if(o.payStatus==="kedaluwarsa"&&(o.status==="menunggu"||o.status==="diproses")){o.status="batal";o.alasan="Pembayaran kedaluwarsa"}})}
+  // Aturan bukti: transfer harus maksimal 30 menit sebelum pesanan dikirim (kalau lebih = kedaluwarsa).
+  // Admin memverifikasi dalam 15 menit (hanya penanda keterlambatan, tidak membatalkan otomatis).
+  function rapikan(){orders.forEach(function(o){if(o.payStatus==="verifikasi"&&o.dikirim&&o.paidAt&&(new Date(o.dikirim)-new Date(o.paidAt))>30*60000)o.payStatus="kedaluwarsa"});orders.forEach(function(o){if(o.payStatus==="kedaluwarsa"&&(o.status==="menunggu"||o.status==="diproses")){o.status="batal";o.alasan="Pembayaran kedaluwarsa"}})}
   function bayarSekarang(o){return o.pay==="Cash"?0:(o.dpRequired?Math.ceil(o.total/2):o.total)}
   var produk=[
-    ["m1","Mochi Dubai","mochi","🍪",20,true,true],["m2","Mochi Marshmallow","mochi","🍡",40,true,false],["m3","Mochi Strawberry","mochi","🍓",30,true,false],
-    ["m4","Mochi Mango","mochi","🥭",15,true,false],["m5","Mochi Red Velvet","mochi","🍰",12,true,false],["m6","Mochi Strawberry Jam","mochi","🍫",10,false,false],
-    ["m7","Mochi Oreo","mochi","🍪",0,false,false],
-    ["l1","Lukchup Jagung","lukchup","🌽",25,true,false],["l2","Lukchup Pisang","lukchup","🍌",40,true,false],["l3","Lukchup Alpukat","lukchup","🥑",22,true,false],
-    ["l4","Lukchup Strawberry","lukchup","🍓",35,true,false],["l5","Lukchup Peach","lukchup","🍑",0,false,false],["l6","Lukchup Leci","lukchup","🍒",50,true,false],["l7","Lukchup Cabai","lukchup","🌶️",14,true,false]
+    ["m-dubai","Mochi Dubai","mochi","🍪",20,true,true],["m-marshmallow","Mochi Marshmallow","mochi","🍡",40,true,false],["m-strawberry","Mochi Strawberry","mochi","🍓",30,true,false],
+    ["m-mango","Mochi Mango","mochi","🥭",15,true,false],["m-redvelvet","Mochi Red Velvet","mochi","🍰",12,true,false],["m-strawberryjam","Mochi Strawberry Jam","mochi","🍫",10,false,false],
+    ["m-oreo","Mochi Oreo","mochi","🍪",0,false,false],
+    ["jagung","Lukchup Jagung","lukchup","🌽",25,true,false],["pisang","Lukchup Pisang","lukchup","🍌",40,true,false],["alpukat","Lukchup Alpukat","lukchup","🥑",22,true,false],
+    ["strawberry","Lukchup Strawberry","lukchup","🍓",35,true,false],["peach","Lukchup Peach","lukchup","🍑",0,false,false],["leci","Lukchup Leci","lukchup","🍒",50,true,false],["cabai","Lukchup Cabai","lukchup","🌶️",14,true,false]
   ].map(function(r){return{id:r[0],name:r[1],type:r[2],emoji:r[3],stock:r[4],avail:r[5],friday:r[6]}});
   function findP(id){return produk.filter(function(p){return p.id===id})[0]}
   function find(id){return orders.filter(function(o){return o.id===id})[0]}
@@ -58,7 +61,7 @@ window.Api=(function(){
     },
     pesanan:function(filter){
       rapikan();var t=ymd(0),b=ymd(1);
-      return Promise.resolve(orders.filter(function(o){return filter==="hari"?o.date===t:filter==="besok"?o.date===b:true}).map(function(o){var c=Object.assign({},o);c.bayar=bayarSekarang(o);c.sisa=o.total-(o.pay==="Cash"?0:bayarSekarang(o));if(o.pay==="Cash")c.sisa=o.total;return c}));
+      return Promise.resolve(orders.filter(function(o){return filter==="hari"?o.date===t:filter==="besok"?o.date===b:true}).map(function(o){var c=Object.assign({},o);c.bayar=bayarSekarang(o);if(o.dikirim){c.deadline=new Date(o.dikirim).getTime()+15*60000;if(o.paidAt)c.selisih=Math.round((new Date(o.dikirim)-new Date(o.paidAt))/60000)}c.sisa=o.total-(o.pay==="Cash"?0:bayarSekarang(o));if(o.pay==="Cash")c.sisa=o.total;return c}));
     },
     ubahStatus:function(id,s){var o=find(id);if(o)o.status=s;return Promise.resolve(true)},
     // admin: konfirmasi bukti. DP -> "dp", bayar penuh -> "terbayar"

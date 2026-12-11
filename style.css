@@ -277,52 +277,46 @@ textarea.fld{border-radius:16px;resize:vertical}
 .rt.lock .rt-n b{color:#e0b100}
 .rt-ok{font-size:13px;font-weight:700;color:#3d8a14;margin:6px 0 12px}
 .rt-ok[hidden]{display:none}
-
-/* ===== Tampilan penuh: tanpa bingkai iPhone di layar lebar (taruh paling bawah) ===== */
-@media (min-width:600px){
-  body{display:block;background:var(--bg);min-height:100vh}
-  .phone{position:static;width:100%;max-width:none;height:auto;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;overflow:visible;transform:none}
-  .phone::before{display:none}
-  .scroll{height:auto;overflow:visible}
-  .app{margin:0 auto;padding-top:20px}
-  .nav,.sheet,.toast{position:fixed}
-}
-
-/* ===== Foto mochi pada tombol rasa dan pratinjau racikan ===== */
-.chip.has-image{
-  min-height:88px;
-  padding:7px 4px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:5px;
-  text-transform:none;
-}
-.chip-img{
-  display:block;
-  width:48px;
-  height:48px;
-  object-fit:contain;
-}
-.chip-label{
-  display:block;
-  font:700 10px/1.25 "DM Sans",sans-serif;
-  text-align:center;
-}
-.stage .preview-img{
-  display:block;
-  width:100%;
-  height:100%;
-  padding:7px;
-  object-fit:contain;
-  border-radius:6px;
-}
-.stage .preview-img[hidden],
-.stage svg[hidden]{
-  display:none !important;
-}
-.stage.flip .preview-img{
-  transform:rotateY(180deg);
-  transition:transform .4s;
-}
+/* ===== Foto produk, QR besar, aturan jadwal ===== */
+.pic{display:block}
+.pimg img.pic{max-height:138px;max-width:88%;object-fit:contain}
+.tic img.pic{width:36px;height:36px;object-fit:contain}
+.heroimg img.pic{height:170px;width:auto;max-width:100%;object-fit:contain}
+.qr.big{width:100%;max-width:280px;height:auto;border:1px solid var(--line);background:#fff;padding:8px;border-radius:12px;display:block}
+.qr.big img{width:100%;height:auto;display:block}
+.modebox{background:var(--chip);color:var(--ink);border-radius:10px;padding:9px 12px;font-size:11px;line-height:1.6;margin:12px 0 0}
+.asakun{font-size:11px;color:var(--muted);margin:8px 0 0 4px}
+/* ===== Kustomisasi Mochi (warna asli dari video) ===== */
+.rkp{font-family:"Nunito","DM Sans",sans-serif;background:#fff5f8;--rk-line:#f6a6c0;--rk-sel:#ffe3ec;--rk-ink:#6b2f42}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rkp{background:#2a1820;--rk-sel:#4a2431;--rk-ink:#ffd6e3}}
+.rk-t{font:800 28px/1.15 "Nunito",sans-serif;color:#e0508a;margin:2px 0 12px 4px}
+.rkp .po{font-family:"Nunito",sans-serif}
+.rk-stick{position:sticky;top:0;z-index:4;background:#fff5f8;padding:4px 0 10px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rk-stick{background:#2a1820}}
+.rk-prev{background:#fdeaf1;border:2px dashed var(--rk-line);border-radius:20px;padding:6px 10px 12px;overflow:hidden}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rk-prev{background:#3a2229}}
+.rk-prev svg{display:block;width:100%;height:auto;max-height:232px}
+.rk-cap{text-align:center;font:800 13px/1.35 "Nunito",sans-serif;color:#d3528a;margin:2px 4px 8px}
+.rk-sl{display:flex;align-items:center;gap:10px;font:700 12px "Nunito",sans-serif;color:#e0508a}
+.rk-sl input{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:8px;border-radius:6px;outline:0;background:linear-gradient(to right,#f04f7c var(--v,100%),#3b3b3b var(--v,100%));cursor:pointer}
+.rk-sl input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#f04f7c;border:0;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.rk-sl input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#f04f7c;border:0}
+.rk-g{font:800 17px "Nunito",sans-serif;color:var(--rk-ink);margin:16px 0 8px 2px}
+.rk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rk-grid.c5{grid-template-columns:repeat(5,1fr)}
+.rk-opt{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:2px solid transparent;border-radius:14px;padding:8px 2px;cursor:pointer;font:600 11px/1.2 "Nunito",sans-serif;color:var(--rk-ink);text-align:center}
+.rk-opt.on{border-color:var(--rk-line);background:var(--rk-sel)}
+.rk-sw{display:block;width:38px;height:38px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.08),0 2px 3px rgba(0,0,0,.1)}
+.rk-sw.none{background:repeating-linear-gradient(45deg,#ffd0dc 0 5px,#fff 5px 10px)!important}
+.rk-pack{display:flex;gap:10px}
+.rk-chip{background:var(--card);color:var(--rk-ink);border:1.5px solid #f4d3dd;border-radius:22px;padding:10px 20px;font:700 14px "Nunito",sans-serif;cursor:pointer}
+.rk-chip.on{background:var(--rk-sel);border-color:var(--rk-line)}
+.rk-qty{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 6px;font:800 17px "Nunito",sans-serif;color:var(--rk-ink)}
+.rk-st{display:flex;align-items:center;gap:14px}
+.rk-st button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--rk-line);background:var(--card);color:#e0508a;font:700 20px "Nunito",sans-serif;cursor:pointer;padding:0}
+.rk-st b{min-width:20px;text-align:center;font:800 18px "Nunito",sans-serif}
+.rk-price{display:flex;justify-content:space-between;align-items:baseline;margin:6px 4px 12px;font:600 12px "Nunito",sans-serif;color:var(--muted)}
+.rk-price b{font:800 20px "Nunito",sans-serif;color:#e0508a}
+.rk-add{width:100%;background:#f04f7c;color:#fff;border:0;border-radius:14px;padding:14px;font:800 15px "Nunito",sans-serif;cursor:pointer;box-shadow:0 4px 10px rgba(240,79,124,.3)}
+.rk-go{display:block;text-align:center;margin:12px 0 0;color:#e0508a;font:700 13px "Nunito",sans-serif;text-decoration:none}
+.pcard.habis{opacity:.6}.pcard.habis .pimg{filter:grayscale(.6)}.addb:disabled,.qs button:disabled{opacity:.5;cursor:not-allowed}

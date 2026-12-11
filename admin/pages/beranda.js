@@ -39,5 +39,5 @@ init:function(){
     $("adPend").textContent=r.pending?r.pending+" pesanan menunggu":"Belum ada pesanan menunggu";
     $("adPendS").textContent=r.pending?"Yuk, cek pesanan masuk hari ini":"Pesanan baru akan muncul di sini";
     $("adBars").innerHTML=r.harian.map(function(x){return '<div class="ad-bar"><span style="height:'+(x[1]?Math.max(4,Math.round(x[1]/max*100)):3)+'%;'+(x[1]?'':'opacity:.35')+'" title="'+rp(x[1])+'"></span><small>'+x[0]+'</small></div>'}).join("");
-  });
+  }).catch(function(e){toast((e&&e.message)||"Gagal memuat ringkasan")});
 }};

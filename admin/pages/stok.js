@@ -36,7 +36,7 @@ init:function(){
       $("stL").textContent="Lukchup "+all.filter(function(p){return p.type==="lukchup"}).length;
       var L=all.filter(function(p){return f==="semua"||p.type===f});
       $("stList").innerHTML=L.length?L.map(function(p){
-        return '<div class="st-row" data-id="'+p.id+'"><div class="st-th">'+p.emoji+'</div><div class="st-nm">'+(p.friday?'<em>KHUSUS JUMAT</em>':'')+'<span>'+esc(p.name)+'</span><small>Sisa '+p.stock+'</small><button class="st-atur" data-a="atur">Atur Stok</button></div>'
+        return '<div class="st-row" data-id="'+p.id+'"><div class="st-th">'+Gambar.produk(p.id,p.emoji,"../")+'</div><div class="st-nm">'+(p.friday?'<em>KHUSUS JUMAT</em>':'')+'<span>'+esc(p.name)+'</span><small>Sisa '+p.stock+'</small><button class="st-atur" data-a="atur">Atur Stok</button></div>'
         +'<button class="st-sw'+(p.avail?' on':'')+'" role="switch" aria-checked="'+p.avail+'" aria-label="Ketersediaan '+esc(p.name)+'" data-a="sw"><i></i></button></div>'}).join("")
         :'<div class="kp-empty">🍡<b>Belum ada produk</b><span>Produk yang kamu tambahkan akan muncul di sini.</span></div>';
     });
@@ -54,7 +54,7 @@ init:function(){
     var b=e.target.closest("button[data-a]");if(!b)return;var id=b.closest(".st-row").getAttribute("data-id"),p=byId(id);if(!p)return;
     if(b.getAttribute("data-a")==="sw"){
       if(!p.avail&&p.stock===0){toast("Stok 0. Atur stok dulu supaya bisa dijual.");return}
-      Api.ubahTersedia(id,!p.avail).then(function(){toast(p.name+(p.avail?" ditandai habis":" tersedia"));load()});
+      Api.ubahTersedia(id,!p.avail).then(function(){toast(p.name+(p.avail?" ditandai habis":" tersedia"));load()}).catch(function(e){toast((e&&e.message)||"Gagal menyimpan")});
     }else buka(id);
   };
   $("stSel").onchange=function(){pilih(byId(this.value))};
@@ -62,8 +62,8 @@ init:function(){
   $("stMin").onclick=function(){$("stQ").value=Math.max(0,q()-1);hint()};
   $("stPl").onclick=function(){$("stQ").value=Math.min(9999,q()+1);hint()};
   [].forEach.call(document.querySelectorAll(".st-chips button"),function(b){b.onclick=function(){$("stQ").value=Math.min(9999,q()+parseInt(b.getAttribute("data-add"),10));hint()}});
-  $("stSave").onclick=function(){var id=$("stSel").value,n=q();Api.ubahStok(id,n).then(function(){tutup();toast("Stok disimpan");load()})};
+  $("stSave").onclick=function(){var id=$("stSel").value,n=q();Api.ubahStok(id,n).then(function(){tutup();toast("Stok disimpan");load()}).catch(function(e){toast((e&&e.message)||"Gagal menyimpan")})};
   $("stX").onclick=tutup;
   $("stSheet").onclick=function(e){if(e.target===this)tutup()};
-  load();
+  load().catch(function(e){toast((e&&e.message)||"Gagal memuat produk")});
 }};

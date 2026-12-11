@@ -20,7 +20,7 @@ html:`<div class="lg">
 init:function(){
   function $(i){return document.getElementById(i)}
   $("lgT").textContent=SHOP.brand;
-  if(Api.DEMO){$("lgH").hidden=false;$("lgH").textContent="Demo: "+Api.demoLogin}
+  if(Api.DEMO){$("lgH").hidden=false;$("lgH").style.whiteSpace="pre-line";$("lgH").textContent="Demo: "+Api.demoLogin+"\n⚠ Belum tersambung ke Supabase. "+(window.SB_ERR||"")}
   function cek(){$("lgGo").disabled=!($("lgE").value.trim()&&$("lgP").value);$("lgErr").textContent=""}
   $("lgE").oninput=cek;$("lgP").oninput=cek;
   $("lgEye").onclick=function(){var t=$("lgP").type==="password";$("lgP").type=t?"text":"password";this.setAttribute("aria-pressed",t);this.setAttribute("aria-label",t?"Sembunyikan password":"Tampilkan password");$("lgSlash").style.display=t?"":"none"};
@@ -30,6 +30,6 @@ init:function(){
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){$("lgErr").textContent="Format email belum benar.";return}
     var b=$("lgGo");b.disabled=true;b.firstChild.nodeValue="Memproses… ";
     Api.masuk(em,$("lgP").value,$("lgR").checked).then(function(){location.hash="#/beranda"},function(){
-      b.firstChild.nodeValue="Masuk Dashboard ";b.disabled=false;$("lgErr").textContent="Email atau password salah.";$("lgP").value="";$("lgP").focus();cek();$("lgErr").textContent="Email atau password salah."});
+      b.firstChild.nodeValue="Masuk Dashboard ";b.disabled=false;$("lgErr").textContent="Email atau password salah, atau akun ini bukan admin.";$("lgP").value="";$("lgP").focus();cek();$("lgErr").textContent="Email atau password salah, atau akun ini bukan admin."});
   };
 }};

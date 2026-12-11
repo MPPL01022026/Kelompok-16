@@ -190,3 +190,10 @@
 .ad-head{position:relative}
 .ad-out{position:absolute;right:20px;top:calc(env(safe-area-inset-top,0px) + 20px);background:rgba(255,255,255,.35);color:#fff;border:0;border-radius:14px;padding:5px 12px;font:600 11px "Inclusive Sans",sans-serif;cursor:pointer}
 @media (min-width:600px){.ad-out{top:54px}}
+.kp-po{font-style:normal;background:#ff7f9c;color:#fff;border-radius:6px;padding:1px 6px;font:700 9px "Inter",sans-serif;margin-left:6px}
+.st-th img.pic{width:42px;height:38px;object-fit:contain}
+.kp-sla{font:600 11px "Inter",sans-serif;color:#b8741a;background:rgba(255,208,127,.25);border-radius:10px;padding:8px 12px;margin-bottom:10px}
+.kp-sla.late{color:#c0292b;background:rgba(235,53,56,.12)}
+.bk-sel{font:600 10px "Inter",sans-serif;margin:-4px 0 12px;min-height:0}
+.bk-sel.ok{color:#2f7d1a}.bk-sel.bad{color:#c0292b}
+.bk-img{display:block;width:100%;max-height:380px;object-fit:contain;border-radius:15px;background:#fff}

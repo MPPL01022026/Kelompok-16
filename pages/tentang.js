@@ -4,7 +4,7 @@ html:`<div class="app">
   <h1 class="bh1">Kecil, manis,<br><i>bikin bahagia.</i></h1>
   <div class="card brate">
     <div class="rrow"><b>4.9 ★</b><span>500+ pesanan manis</span></div>
-    <div class="hero"><div class="heroimg">🍡</div><div class="fresh">sejak<br>2021</div></div>
+    <div class="hero"><div class="heroimg" id="tgHero">🍡</div><div class="fresh">sejak<br>2021</div></div>
     <div class="chip2">Lembut di luar<br>Surprise di dalam</div>
   </div>
 
@@ -34,8 +34,8 @@ html:`<div class="app">
     <h3>Supaya manisnya tiba tepat waktu.</h3>
     <ol>
       <li><b>Ready stock</b><span>Pesan sebelum pukul 14.00 untuk pengambilan di hari yang sama.</span></li>
-      <li><b>Pre-order &amp; custom</b><span>Minimal H-2. Pesanan acara disarankan H-7 agar pilihan lebih leluasa.</span></li>
-      <li><b>Konfirmasi</b><span>Pesanan diproses setelah pembayaran terkonfirmasi. Pesanan custom dan acara wajib DP 50%, sisanya dibayar saat pickup.</span></li>
+      <li><b>Pre-order (Racik)</b><span>Pesanan custom dari Racik minimal H-2 dan wajib DP 50%. Pesanan acara juga wajib DP 50% dan disarankan H-7.</span></li>
+      <li><b>Konfirmasi</b><span>Memesan lewat akun Google. Bukti sah jika transfer maksimal 30 menit sebelum pesanan dikirim, dan admin memverifikasi dalam 15 menit. Sisa DP dibayar saat pickup.</span></li>
     </ol>
   </div>
 
@@ -55,6 +55,7 @@ html:`<div class="app">
 </div>`,
 init:function(){
   document.getElementById("tgBrand").textContent=SHOP.brand;
+  document.getElementById("tgHero").innerHTML=Gambar.umum("hero","🍡");
   document.getElementById("tgMap").href=SHOP.maps;
   document.getElementById("tgPhone").textContent=SHOP.phone;
   document.getElementById("tgWa").href="https://wa.me/"+SHOP.wa+"?text="+encodeURIComponent("Halo Kedai Wulan, saya mau tanya...");

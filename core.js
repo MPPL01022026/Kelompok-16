@@ -1,10 +1,11 @@
 window.Pages={};
 // data toko yang dipakai banyak halaman (ubah di sini saja)
-window.SHOP={name:"Kedai Wulan",brand:"LUKCHUP & MOCHI",maps:"https://maps.app.goo.gl/egcATUEGhPN78sGG6",wa:"6281240716723",phone:"+62 812 4071 6723",
+window.SHOP={name:"Kedai Wulan",brand:"LUKCHUP & MOCHI",
+  hargaCustom:7000, // harga satu Mochi custom (belum ada di desain, ubah di sini)maps:"https://maps.app.goo.gl/egcATUEGhPN78sGG6",wa:"6281240716723",phone:"+62 812 4071 6723",
   // ISI DI SINI. Kalau kosong, pelanggan diberi tahu nomor rekening dikirim admin lewat WhatsApp.
-  rek:{bank:"",no:"",an:"Kedai Wulan"},
-  // Gambar QRIS: simpan di images/qris.png. Kalau belum ada, tampil kotak placeholder.
-  qris:"images/qris.png"};
+  rek:{bank:"",no:"123456321",an:"Kak Wulan"},
+  // Gambar QRIS: images/qris.jpg. Kalau file tidak ada, tampil kotak placeholder.
+  qris:"images/qris.jpg"};
 window.toast=function(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(window.toast.h);window.toast.h=setTimeout(function(){t.classList.remove("show")},1600)};
 // Menu bawah dan halaman awal diisi oleh index.html masing-masing aplikasi:
 //   window.NAV = [["alamat","Teks","ikon(opsional)"], ...];  window.HOME = "alamat";  window.NAVCLASS = "admin";
@@ -26,4 +27,9 @@ function go(){
   document.querySelectorAll("#nav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("data-k")===k)});
   document.querySelector(".scroll").scrollTop=0;
 }
-function boot(){buildNav();window.addEventListener("hashchange",go);go()}
+function boot(){
+  buildNav();
+  // Tunggu pemeriksaan sesi login (Supabase) sebelum menampilkan halaman, supaya tidak sempat terlempar ke halaman login.
+  function mulai(){window.addEventListener("hashchange",go);go()}
+  (window.SIAP||Promise.resolve()).then(mulai,mulai);
+}

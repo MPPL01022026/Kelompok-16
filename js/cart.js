@@ -8,8 +8,8 @@ window.Cart=window.Cart||{items:[]};
   C.rp=rp;
   function sync(){
     var lines=[];
-    Object.keys(C.menu).forEach(function(id){var q=C.menu[id],i=C.info[id];if(q>0&&i)lines.push({name:i.name+" ×"+q,qty:q,price:i.price*q,src:"menu",id:id})});
-    C.items=lines.concat((C.items||[]).filter(function(x){return x.src!=="menu"}));
+    Object.keys(C.menu).forEach(function(id){var q=C.menu[id],i=C.info[id];if(q>0&&i)lines.push({name:i.name+" ×"+q,detail:i.detail||undefined,qty:q,price:i.price*q,src:i.racik?"racik":"menu",id:id})});
+    C.items=lines.concat((C.items||[]).filter(function(x){return !x.id}));
   }
   C.hitung=function(){var n=0,t=0;(C.items||[]).forEach(function(x){t+=x.price;n+=(x.qty||1)});return{n:n,t:t}};
   C.notif=function(){
@@ -18,7 +18,7 @@ window.Cart=window.Cart||{items:[]};
     if(C.view)C.view();
     if(document.getElementById("cartSheet")&&document.getElementById("cartSheet").classList.contains("show"))gambar();
   };
-  C.tambah=function(id,nama,harga,q){C.info[id]={name:nama,price:harga};C.menu[id]=(C.menu[id]||0)+q;C.touched=true;sync();C.notif()};
+  C.tambah=function(id,nama,harga,q,extra){C.info[id]={name:nama,price:harga,racik:!!(extra&&extra.racik),detail:(extra&&extra.detail)||""};C.menu[id]=(C.menu[id]||0)+q;C.touched=true;sync();C.notif()};
   C.ubah=function(id,q){if(q<=0)delete C.menu[id];else C.menu[id]=q;C.touched=true;sync();C.notif()};
   C.hapusBaris=function(i){C.items.splice(i,1);C.touched=true;C.notif()};
   function sheet(){

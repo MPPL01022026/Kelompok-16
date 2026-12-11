@@ -26,9 +26,14 @@ window.Rating=(function(){
     s.onclick=function(e){if(e.target===s)s.classList.remove("show")};
     s.querySelector("#rtX").onclick=function(){s.classList.remove("show")};
     s.querySelector("#rtKirim").onclick=function(){
-      var n=bt.get();if(!n){s.querySelector("#rtE").textContent="Pilih minimal 1 bintang.";return}
-      simpan({untuk:s.querySelector("#rtUntuk").value,nilai:n,komentar:s.querySelector("#rtK").value.trim(),waktu:new Date().toISOString()});
-      bt.kunci();s.querySelector("#rtOk").hidden=false;s.querySelector("#rtKirim").style.display="none";s.querySelector("#rtX").textContent="Selesai";
+      var n=bt.get(),untuk=s.querySelector("#rtUntuk").value,kom=s.querySelector("#rtK").value.trim();
+      if(!n){s.querySelector("#rtE").textContent="Pilih minimal 1 bintang.";return}
+      function selesai(){bt.kunci();s.querySelector("#rtOk").hidden=false;s.querySelector("#rtKirim").style.display="none";s.querySelector("#rtX").textContent="Selesai"}
+      if(window.sb&&window.Pesanan){
+        // Rating sungguhan: wajib masuk, dan hanya untuk pesanan yang sudah selesai (dicek server)
+        if(!(window.Akun&&Akun.sudah())){s.classList.remove("show");Akun.balik=location.hash||"#/beranda";location.hash="#/masuk";return}
+        Pesanan.beriRating(untuk,n,kom).then(selesai,function(e){s.querySelector("#rtE").textContent=e.message});
+      }else{simpan({untuk:untuk,nilai:n,komentar:kom,waktu:new Date().toISOString()});selesai()}
     };
     return s;
   }
