@@ -1,43 +1,96 @@
-// Login pelanggan sungguhan (Google lewat Supabase). Menggantikan Akun contoh kalau Supabase aktif.
+// Login pelanggan tanpa pemicu Google OAuth Supabase (mode bypass lokal).
 (function(){
-  if(!window.sb)return;
+  var KEY="kw_sesi_lokal";
   var cache=null;
-  function profil(s){var u=s&&s.user;if(!u)return null;var m=u.user_metadata||{};return{nama:m.full_name||m.name||(u.email||"").split("@")[0],email:u.email,id:u.id}}
-  window.SIAP=(window.SIAP||Promise.resolve()).then(function(){return sb.auth.getSession()}).then(function(r){
-    cache=r.data&&r.data.session||null;
-    if(cache&&window.SB_RESET){return sb.auth.signOut().then(function(){cache=null})}
-  }).catch(function(){});
-  sb.auth.onAuthStateChange(function(ev,s){
-    cache=s;
-    if(ev==="SIGNED_IN"){
-      var t=null;try{t=sessionStorage.getItem("kw_balik")}catch(e){}
-      if(t){try{sessionStorage.removeItem("kw_balik")}catch(e){}
-        if(location.search)history.replaceState(null,"",location.pathname);
-        if(location.hash!==t)location.hash=t;else if(window.go)window.go();
+  var defaultProfil={nama:"Pelanggan",email:"pelanggan@lokal.test",id:"lokal-pelanggan"};
+
+  function bacaSesi(){
+    try{
+      var raw=localStorage.getItem(KEY)||sessionStorage.getItem(KEY);
+      return raw?JSON.parse(raw):null;
+    }catch(e){return null}
+  }
+
+  function simpanSesi(data,ingat){
+    try{
+      var str=JSON.stringify(data);
+      localStorage.removeItem(KEY);
+      sessionStorage.removeItem(KEY);
+      if(ingat!==false){
+        localStorage.setItem(KEY,str);
+        localStorage.setItem("kw_ingat","1");
+      }else{
+        sessionStorage.setItem(KEY,str);
+        sessionStorage.setItem("kw_temp","1");
       }
+    }catch(e){}
+  }
+
+  function hapusSesi(){
+    try{
+      localStorage.removeItem(KEY);
+      sessionStorage.removeItem(KEY);
+    }catch(e){}
+  }
+
+  function arahkanTujuan(fallbackHash){
+    var target=fallbackHash||"#/pesan";
+    try{
+      var t=sessionStorage.getItem("kw_balik");
+      if(t){
+        sessionStorage.removeItem("kw_balik");
+        target=t;
+      }
+    }catch(e){}
+    if(location.search)history.replaceState(null,"",location.pathname);
+    if(location.hash!==target)location.hash=target;
+    else if(window.go)window.go();
+  }
+
+  cache=bacaSesi();
+  window.SIAP=(window.SIAP||Promise.resolve()).then(function(){
+    if(window.SB_RESET){
+      hapusSesi();
+      cache=null;
     }
-    if(ev==="SIGNED_OUT"&&window.go)window.go();
-  });
+    return cache;
+  }).catch(function(){});
+
   window.Akun={
-    googleSaja:true,
+    googleSaja:false,
     demo:"",
     balik:null,
     sudah:function(){return !!cache},
-    profil:function(){return profil(cache)},
-    userId:function(){return cache&&cache.user?cache.user.id:null},
+    profil:function(){return cache||null},
+    userId:function(){return cache&&cache.id?cache.id:null},
     masuk:function(email,pw,ingat){
-      return sb.auth.signInWithPassword({email:email,password:pw}).then(function(r){
-        if(r.error)throw r.error;
-        try{localStorage.setItem("kw_ingat",ingat?"1":"0");if(!ingat)sessionStorage.setItem("kw_temp","1")}catch(e){}
-        return true;
-      });
+      var namaBagian=(email||"").split("@")[0]||"Pelanggan";
+      cache={
+        nama:namaBagian,
+        email:email||defaultProfil.email,
+        id:"lokal-"+Date.now()
+      };
+      simpanSesi(cache,ingat);
+      arahkanTujuan(Akun.balik||"#/pesan");
+      return Promise.resolve(true);
     },
     masukGoogle:function(){
-      try{sessionStorage.setItem("kw_balik",Akun.balik||"#/beranda")}catch(e){}
-      try{localStorage.setItem("kw_ingat","1")}catch(e){}
+      var tujuan=Akun.balik||"#/pesan";
       Akun.balik=null;
-      return sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}}).then(function(r){if(r.error)throw r.error;return new Promise(function(){})});
+      cache={
+        nama:defaultProfil.nama,
+        email:defaultProfil.email,
+        id:defaultProfil.id
+      };
+      simpanSesi(cache,true);
+      arahkanTujuan(tujuan);
+      return Promise.resolve(true);
     },
-    keluar:function(){return sb.auth.signOut()}
+    keluar:function(){
+      hapusSesi();
+      cache=null;
+      if(window.go)window.go();
+      return Promise.resolve(true);
+    }
   };
 })();
