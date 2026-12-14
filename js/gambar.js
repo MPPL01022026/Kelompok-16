@@ -1,6 +1,13 @@
+// Gambar produk dengan cadangan emoji. Taruh file di folder images/ pada repo GitHub.
+//   Produk : images/produk/<nama>.png  (juga dicoba .webp, .jpg, .jpeg)
+//     id "m-mango" -> mochi-mango, id "leci" -> lukchup-leci (lihat images/README.txt untuk daftar lengkap)
+//   Umum   : images/<nama>.png  (hero, maskot)
+// Kalau nama file di GitHub-mu berbeda, isi FILE di bawah ini (kunci = nama dasar, nilai = alamat file).
 window.Gambar=(function(){
   var EXT=["png","webp","jpg","jpeg"];
-  var FILE={};
+  var FILE={
+    // "mochi-mango":"images/produk/MangoMochi.png",
+  };
   var G={};
   function dasar(id){return id.indexOf("m-")===0?"mochi-"+id.slice(2):"lukchup-"+id}
   function kandidat(nama,dir){var a=[];if(FILE[nama])a.push(FILE[nama]);EXT.forEach(function(e){a.push(dir+nama+"."+e)});return a}
