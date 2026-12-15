@@ -5,6 +5,88 @@ html:`<div class="app">
   <p class="lead">Mochi lembut dan lukchup penuh warna, dibuat segar dalam batch kecil untuk setiap momenmu.</p>
   <a class="bbtn main" href="#/pesan">Pesan <span>➜</span></a>
   <a class="bbtn" href="#/racik">Racik sendiri</a>
+  <!-- BANNER OVERSLIDE -->
+  <div class="os-wrap" id="osBanner">
+    <style>
+      .os-wrap{position:relative;margin:14px -6px 16px;padding:6px 0 22px;overflow:hidden;user-select:none;touch-action:pan-y}
+      .os-stage{position:relative;height:168px;display:flex;align-items:center;justify-content:center}
+
+      /* Kartu Slide Mode Overslide */
+      .os-slide{
+        position:absolute;width:78%;max-width:295px;height:156px;border-radius:20px;padding:3.5px;
+        background:#f7c6d4;
+        transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .42s ease,filter .42s ease,box-shadow .42s ease;
+        cursor:pointer;will-change:transform;
+      }
+      .os-slide-in{width:100%;height:100%;border-radius:16.5px;overflow:hidden;background:#fde8ee;position:relative}
+      .os-slide-in img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+
+      /* Posisi Tengah (Aktif) */
+      .os-slide.is-center{
+        z-index:3;transform:translateX(0) scale(1);opacity:1;filter:brightness(1);
+        background:linear-gradient(120deg,#ff6b95,#ffb88c,#ff4d79,#ffd1a9,#ff6b95);
+        background-size:260% 260%;
+        animation:osBorderIdle 4s ease infinite;
+        box-shadow:0 10px 24px rgba(230,81,117,.22);
+      }
+
+      /* Posisi Kiri & Kanan (Mengintip di belakang kartu tengah) */
+      .os-slide.is-left{
+        z-index:1;transform:translateX(-34%) scale(.84);opacity:.72;filter:brightness(.92);
+        box-shadow:0 4px 12px rgba(0,0,0,.08);
+      }
+      .os-slide.is-right{
+        z-index:1;transform:translateX(34%) scale(.84);opacity:.72;filter:brightness(.92);
+        box-shadow:0 4px 12px rgba(0,0,0,.08);
+      }
+
+      /* Animasi Border Menyala Saat Digeser Kiri / Kanan */
+      .os-wrap.swipe-left .os-slide.is-center,
+      .os-wrap.swipe-right .os-slide.is-center{
+        background:linear-gradient(90deg,#ff2e63,#ff9a44,#ffe66d,#ff2e63,#ff758f);
+        background-size:300% 300%;
+        box-shadow:0 0 0 3px rgba(255,107,149,.35),0 12px 28px rgba(255,77,121,.45);
+      }
+      .os-wrap.swipe-left .os-slide.is-center{animation:osSweepLeft .55s linear infinite}
+      .os-wrap.swipe-right .os-slide.is-center{animation:osSweepRight .55s linear infinite}
+
+      /* Kilau Cahaya pada Border saat Pindah Slide */
+      .os-slide.is-center::after{
+        content:"";position:absolute;inset:-2px;border-radius:22px;pointer-events:none;opacity:0;
+        border:2.5px solid #fff;box-shadow:0 0 14px #ff6b95,inset 0 0 10px #ffb88c;
+        transition:opacity .25s ease;
+      }
+      .os-wrap.swipe-left .os-slide.is-center::after,
+      .os-wrap.swipe-right .os-slide.is-center::after{opacity:.9}
+
+      /* Indikator Titik Bawah */
+      .os-dots{position:absolute;bottom:2px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:4}
+      .os-dot{width:7px;height:7px;border-radius:999px;background:#f3bfd0;border:0;padding:0;cursor:pointer;transition:all .3s ease}
+      .os-dot.active{width:20px;background:#e65175}
+
+      @keyframes osBorderIdle{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+      @keyframes osSweepLeft{0%{background-position:100% 50%}100%{background-position:0% 50%}}
+      @keyframes osSweepRight{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+    </style>
+
+    <div class="os-stage" id="osStage">
+      <div class="os-slide is-center" data-idx="0">
+        <div class="os-slide-in"><img src="ICON MOCHI N LUCKCHUP/ICON MOCHI/banner.jpeg" alt="Banner 1"></div>
+      </div>
+      <div class="os-slide is-right" data-idx="1">
+        <div class="os-slide-in"><img src="ICON MOCHI N LUCKCHUP/ICON MOCHI/banner2.jpg" alt="Banner 2"></div>
+      </div>
+      <div class="os-slide is-left" data-idx="2">
+        <div class="os-slide-in"><img src="ICON MOCHI N LUCKCHUP/ICON MOCHI/banner3.jpg" alt="Banner 3"></div>
+      </div>
+    </div>
+
+    <div class="os-dots" id="osDots">
+      <button type="button" class="os-dot active" data-dot="0"></button>
+      <button type="button" class="os-dot" data-dot="1"></button>
+      <button type="button" class="os-dot" data-dot="2"></button>
+    </div>
+  </div>
 
   <div class="card brate">
     <div class="rrow"><b id="rrB">4.9 ★</b><span id="rrS">500+ pesanan manis</span><button class="rrate" id="bRate" type="button">Beri rating ›</button></div>
@@ -26,11 +108,104 @@ html:`<div class="app">
   <div class="cartbar" id="cartbar" hidden><span id="cinfo"></span><button id="cbtn">Lihat keranjang ➜</button></div>
 </div>`,
 init:function(){
+  (function initOverslide(){
+    var wrap=document.getElementById("osBanner");
+    var stage=document.getElementById("osStage");
+    if(!wrap||!stage)return;
+    var slides=Array.prototype.slice.call(stage.querySelectorAll(".os-slide"));
+    var dots=Array.prototype.slice.call(wrap.querySelectorAll(".os-dot"));
+    var cur=0, total=slides.length, startX=0, dx=0, dragging=false, sweepTimer=null, autoTimer=null;
+
+    function triggerBorderAnim(dir){
+      wrap.classList.remove("swipe-left","swipe-right");
+      void wrap.offsetWidth;
+      wrap.classList.add(dir==="left"?"swipe-left":"swipe-right");
+      clearTimeout(sweepTimer);
+      sweepTimer=setTimeout(function(){wrap.classList.remove("swipe-left","swipe-right")},650);
+    }
+
+    function render(dir){
+      if(dir)triggerBorderAnim(dir);
+      var prev=(cur-1+total)%total;
+      var next=(cur+1)%total;
+      slides.forEach(function(el,i){
+        el.style.transition="";
+        el.style.transform="";
+        el.classList.remove("is-center","is-left","is-right");
+        if(i===cur)el.classList.add("is-center");
+        else if(i===prev)el.classList.add("is-left");
+        else if(i===next)el.classList.add("is-right");
+      });
+      dots.forEach(function(d,i){d.classList.toggle("active",i===cur)});
+    }
+
+    function goNext(){cur=(cur+1)%total;render("left")}
+    function goPrev(){cur=(cur-1+total)%total;render("right")}
+
+    function startAuto(){
+      clearInterval(autoTimer);
+      autoTimer=setInterval(function(){
+        if(!document.getElementById("osBanner")){clearInterval(autoTimer);return;}
+        goNext();
+      },4000);
+    }
+
+    slides.forEach(function(el,i){
+      el.addEventListener("click",function(){
+        if(Math.abs(dx)>8)return;
+        if(el.classList.contains("is-right"))goNext();
+        else if(el.classList.contains("is-left"))goPrev();
+        startAuto();
+      });
+    });
+
+    dots.forEach(function(d,i){
+      d.addEventListener("click",function(){
+        if(i===cur)return;
+        var dir=i>cur?"left":"right";
+        cur=i;render(dir);startAuto();
+      });
+    });
+
+    function onStart(x){
+      dragging=true;startX=x;dx=0;
+      clearInterval(autoTimer);
+      slides[cur].style.transition="none";
+    }
+    function onMove(x){
+      if(!dragging)return;
+      dx=x-startX;
+      slides[cur].style.transform="translateX("+(dx*0.45)+"px) scale(1)";
+      wrap.classList.toggle("swipe-left",dx<-12);
+      wrap.classList.toggle("swipe-right",dx>12);
+    }
+    function onEnd(){
+      if(!dragging)return;
+      dragging=false;
+      if(dx<-35)goNext();
+      else if(dx>35)goPrev();
+      else{wrap.classList.remove("swipe-left","swipe-right");render();}
+      setTimeout(function(){dx=0},50);
+      startAuto();
+    }
+
+    stage.addEventListener("touchstart",function(e){onStart(e.touches[0].clientX)},{passive:true});
+    stage.addEventListener("touchmove",function(e){onMove(e.touches[0].clientX)},{passive:true});
+    stage.addEventListener("touchend",onEnd);
+
+    stage.addEventListener("mousedown",function(e){onStart(e.clientX)});
+    window.addEventListener("mousemove",function(e){onMove(e.clientX)});
+    window.addEventListener("mouseup",onEnd);
+
+    render();
+    startAuto();
+  })();
+  
   function $(i){return document.getElementById(i)}
   var P1="rgba(230,81,117,.29)",P2="rgba(208,238,201,.71)",P3="rgba(249,201,1,.3)",P4="rgba(255,124,165,.54)";
   // [id, nama, emoji, warna panel, harga, lencana, keterangan]
   var MOC=[["m-marshmallow","Mochi Marshmallow","🍡",P1,5000,"Best seller","Marshmallow lembut"],["m-strawberry","Mochi Strawberry","🍓",P2,5000,"","Strawberry segar"],["m-mango","Mochi Mango","🥭",P3,5000,"","Cream putih, mangga manis"],
-    ["m-redvelvet","Mochi Red Velvet","🍰",P4,5000,"","Red velvet, krim keju"],["m-strawberryjam","Mochi Strawberry Jam","🍫",P4,5000,"","Selai strawberry"],["m-dubai","Mochi Dubai","🍪",P4,7000,"","Dubai Chewy Cookie"],["m-oreo","Mochi Oreo","🍪",P4,5000,"","Cream putih, oreo"]];
+    ["m-redvelvet","Mochi Red Velvet","🍰",P4,5000,"","Red velvet, krim keju"],["m-strawberryjam","Mochi Strawberry Jam","🍫",P4,5000,"","Selai strawberry"],["m-dubai","Mochi Dubai","🍪",P4,15000,"","Dubai Chewy Cookie"],["m-oreo","Mochi Oreo","🍪",P4,5000,"","Cream putih, oreo"]];
   var LUK=[["leci","Lukchup Leci","🍒",P1,2000,"Best seller","Kacang Hijau"],["alpukat","Lukchup Alpukat","🥑",P2,2000,"","Kacang Hijau"],["pisang","Lukchup Pisang","🍌",P3,2000,"","Kacang Hijau"],["strawberry","Lukchup Strawberry","🍓",P4,5000,"","Kacang Hijau"],["jagung","Lukchup Jagung","🌽","rgba(255,200,60,.35)",5000,"","Kacang Hijau"],["cabai","Lukchup Cabai","🌶️","rgba(255,90,90,.3)",5000,"","Kacang Hijau"],["peach","Lukchup Peach","🍑","rgba(255,170,140,.45)",5000,"","Kacang Hijau"]];
   // Top 3: [id, nama, terjual, warna, emoji]
   var TOP=[["m-strawberry",186,"#ffcadb","🍓"],["pisang",164,"#ecd989","🍌"],["m-dubai",132,"#d0eec9","🍪"]];
