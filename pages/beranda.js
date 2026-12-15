@@ -29,8 +29,8 @@ init:function(){
   function $(i){return document.getElementById(i)}
   var P1="rgba(230,81,117,.29)",P2="rgba(208,238,201,.71)",P3="rgba(249,201,1,.3)",P4="rgba(255,124,165,.54)";
   // [id, nama, emoji, warna panel, harga, lencana, keterangan]
-  var MOC=[["m-marshmallow","Mochi Marshmallow","🍡",P1,2000,"Best seller","Marshmallow lembut"],["m-strawberry","Mochi Strawberry","🍓",P2,2000,"","Strawberry segar"],["m-mango","Mochi Mango","🥭",P3,5000,"","Cream putih, mangga manis"],
-    ["m-redvelvet","Mochi Red Velvet","🍰",P4,5000,"","Red velvet, krim keju"],["m-strawberryjam","Mochi Strawberry Jam","🍫",P4,5000,"","Selai strawberry"],["m-dubai","Mochi Dubai","🍪",P4,5000,"","Dubai Chewy Cookie"],["m-oreo","Mochi Oreo","🍪",P4,5000,"","Cream putih, oreo"]];
+  var MOC=[["m-marshmallow","Mochi Marshmallow","🍡",P1,5000,"Best seller","Marshmallow lembut"],["m-strawberry","Mochi Strawberry","🍓",P2,5000,"","Strawberry segar"],["m-mango","Mochi Mango","🥭",P3,5000,"","Cream putih, mangga manis"],
+    ["m-redvelvet","Mochi Red Velvet","🍰",P4,5000,"","Red velvet, krim keju"],["m-strawberryjam","Mochi Strawberry Jam","🍫",P4,5000,"","Selai strawberry"],["m-dubai","Mochi Dubai","🍪",P4,7000,"","Dubai Chewy Cookie"],["m-oreo","Mochi Oreo","🍪",P4,5000,"","Cream putih, oreo"]];
   var LUK=[["leci","Lukchup Leci","🍒",P1,2000,"Best seller","Kacang Hijau"],["alpukat","Lukchup Alpukat","🥑",P2,2000,"","Kacang Hijau"],["pisang","Lukchup Pisang","🍌",P3,2000,"","Kacang Hijau"],["strawberry","Lukchup Strawberry","🍓",P4,5000,"","Kacang Hijau"],["jagung","Lukchup Jagung","🌽","rgba(255,200,60,.35)",5000,"","Kacang Hijau"],["cabai","Lukchup Cabai","🌶️","rgba(255,90,90,.3)",5000,"","Kacang Hijau"],["peach","Lukchup Peach","🍑","rgba(255,170,140,.45)",5000,"","Kacang Hijau"]];
   // Top 3: [id, nama, terjual, warna, emoji]
   var TOP=[["m-strawberry",186,"#ffcadb","🍓"],["pisang",164,"#ecd989","🍌"],["m-dubai",132,"#d0eec9","🍪"]];
