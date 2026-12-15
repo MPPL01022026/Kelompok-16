@@ -40,7 +40,7 @@ init:function(){
   var loc={},tab="mochi",STOK={};
   function view(){var b=$("cartbar");if(!b)return;var h=Cart.hitung();b.hidden=!h.n;$("cinfo").textContent=h.n+" item · "+Cart.rp(h.t)}
   Cart.view=view;
-  $("heroImg").innerHTML=Gambar.umum("hero","🍡");
+  $("heroImg").innerHTML=Gambar.umum("hero","🍡","");
   function add(id,q){
     var p=P[id];
     if(STOK[id]&&(!STOK[id].tersedia||STOK[id].stok<=0)){toast(p[1]+" sedang habis");return}
@@ -49,7 +49,7 @@ init:function(){
     Cart.tambah(id,p[1],p[4],q);
   }
   function drawTop(L){
-    $("top3").innerHTML=L.map(function(t,i){var p=P[t[0]];if(!p)return "";return '<div class="trow"><span class="rk">0'+(i+1)+'</span><div class="tic" style="background:'+t[2]+'">'+Gambar.produk(t[0],t[3])+'</div><div class="tn"><b>'+p[1]+'</b><span>'+t[1]+' terjual</span></div><button class="tplus" data-id="'+t[0]+'" aria-label="Tambah '+p[1]+'">+</button></div>'}).join("");
+    $("top3").innerHTML=L.map(function(t,i){var p=P[t[0]];if(!p)return "";return '<div class="trow"><span class="rk">0'+(i+1)+'</span><div class="tic" style="background:'+t[2]+'">'+Gambar.produk(t[0],t[3],"",p[1])+'</div><div class="tn"><b>'+p[1]+'</b><span>'+t[1]+' terjual</span></div><button class="tplus" data-id="'+t[0]+'" aria-label="Tambah '+p[1]+'">+</button></div>'}).join("");
   }
   drawTop(TOP);
   $("top3").onclick=function(e){var b=e.target.closest(".tplus");if(b)add(b.getAttribute("data-id"),1)};
@@ -57,7 +57,7 @@ init:function(){
     $("tMochi").className=tab==="mochi"?"on":"";$("tLuk").className=tab==="luk"?"on":"";
     $("menu").innerHTML=(tab==="mochi"?MOC:LUK).map(function(p){var q=loc[p[0]]||1;
       var hb=STOK[p[0]]&&(!STOK[p[0]].tersedia||STOK[p[0]].stok<=0);
-      return '<div class="pcard'+(hb?' habis':'')+'"><div class="pimg" style="background:'+p[3]+'">'+(p[5]?'<span class="bs">'+p[5]+'</span>':'')+(Gambar.produk(p[0],p[2]))+'</div><div class="pn">'+p[1]+'</div><div class="ps">'+(p[6]||"&nbsp;")+'</div><div class="pr"><b>'+Cart.rp(p[4])+'</b><div class="qs"><button data-a="m" data-id="'+p[0]+'" aria-label="Kurangi"'+(hb?' disabled':'')+'>−</button><b>'+q+'</b><button data-a="p" data-id="'+p[0]+'" aria-label="Tambah"'+(hb?' disabled':'')+'>+</button></div><button class="addb" data-a="add" data-id="'+p[0]+'"'+(hb?' disabled':'')+'>'+(hb?'Habis':'Tambahkan')+'</button></div></div>'}).join("");
+      return '<div class="pcard'+(hb?' habis':'')+'"><div class="pimg" style="background:'+p[3]+'">'+(p[5]?'<span class="bs">'+p[5]+'</span>':'')+(Gambar.produk(p[0],p[2],"",p[1]))+'</div><div class="pn">'+p[1]+'</div><div class="ps">'+(p[6]||"&nbsp;")+'</div><div class="pr"><b>'+Cart.rp(p[4])+'</b><div class="qs"><button data-a="m" data-id="'+p[0]+'" aria-label="Kurangi"'+(hb?' disabled':'')+'>−</button><b>'+q+'</b><button data-a="p" data-id="'+p[0]+'" aria-label="Tambah"'+(hb?' disabled':'')+'>+</button></div><button class="addb" data-a="add" data-id="'+p[0]+'"'+(hb?' disabled':'')+'>'+(hb?'Habis':'Tambahkan')+'</button></div></div>'}).join("");
   }
   $("menu").onclick=function(e){var b=e.target.closest("button[data-a]");if(!b)return;var id=b.getAttribute("data-id"),a=b.getAttribute("data-a"),q=loc[id]||1;
     if(a==="p")loc[id]=Math.min(q+1,20);else if(a==="m")loc[id]=Math.max(q-1,1);else{add(id,q);loc[id]=1}

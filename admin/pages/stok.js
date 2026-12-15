@@ -13,7 +13,7 @@ html:`<header class="ad-head st-head">
 </div>
 <div class="st-modal" id="stSheet"><div class="st-card" role="dialog" aria-modal="true" aria-label="Atur stok">
   <button class="st-x" id="stX" aria-label="Tutup">×</button>
-  <div class="st-badge">📦</div>
+  <div class="st-badge" id="stTopPic">📦</div>
   <label class="st-lb" for="stSel">Pilih Menu</label>
   <div class="st-pick"><span class="st-pth" id="stPth">🍪</span><select id="stSel"></select></div>
   <div class="st-cur" id="stCur">Stok saat ini</div>
@@ -24,6 +24,16 @@ html:`<header class="ad-head st-head">
   <button class="st-save" id="stSave">Simpan Stok Baru <span>➜</span></button>
 </div></div>`,
 init:function(){
+  if(!document.getElementById("stPicFixStyle")){
+    var st=document.createElement("style");
+    st.id="stPicFixStyle";
+    st.textContent="#stTopPic,#stPth{display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}"+
+      "#stTopPic{width:56px;height:56px;border-radius:16px}"+
+      "#stPth{width:32px;height:32px;border-radius:10px;margin-right:8px}"+
+      "#stTopPic img.pic,#stPth img.pic{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover;border-radius:inherit;display:block}"+
+      "#stTopPic .em,#stPth .em{font-size:22px;line-height:1}";
+    document.head.appendChild(st);
+  }
   function $(i){return document.getElementById(i)}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   var M=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"],t=new Date(),f="semua",ALL=[];
@@ -36,14 +46,22 @@ init:function(){
       $("stL").textContent="Lukchup "+all.filter(function(p){return p.type==="lukchup"}).length;
       var L=all.filter(function(p){return f==="semua"||p.type===f});
       $("stList").innerHTML=L.length?L.map(function(p){
-        return '<div class="st-row" data-id="'+p.id+'"><div class="st-th">'+Gambar.produk(p.id,p.emoji,"../")+'</div><div class="st-nm">'+(p.friday?'<em>KHUSUS JUMAT</em>':'')+'<span>'+esc(p.name)+'</span><small>Sisa '+p.stock+'</small><button class="st-atur" data-a="atur">Atur Stok</button></div>'
+        return '<div class="st-row" data-id="'+p.id+'"><div class="st-th">'+Gambar.produk(p.id,p.emoji,"../",p.name)+'</div><div class="st-nm">'+(p.friday?'<em>KHUSUS JUMAT</em>':'')+'<span>'+esc(p.name)+'</span><small>Sisa '+p.stock+'</small><button class="st-atur" data-a="atur">Atur Stok</button></div>'
         +'<button class="st-sw'+(p.avail?' on':'')+'" role="switch" aria-checked="'+p.avail+'" aria-label="Ketersediaan '+esc(p.name)+'" data-a="sw"><i></i></button></div>'}).join("")
         :'<div class="kp-empty">🍡<b>Belum ada produk</b><span>Produk yang kamu tambahkan akan muncul di sini.</span></div>';
     });
   }
   function q(){return Math.min(9999,Math.max(0,parseInt($("stQ").value,10)||0))}
   function hint(){$("stOk").textContent="Status diperbarui otomatis setelah disimpan · akan menjadi: "+(q()>0?"Tersedia":"Habis")}
-  function pilih(p){$("stSel").value=p.id;$("stPth").textContent=p.emoji;$("stCur").textContent="Stok saat ini: "+p.stock+" pcs";$("stQ").value=p.stock;hint()}
+  function pilih(p){
+    var g=Gambar.produk(p.id,p.emoji,"../",p.name);
+    $("stSel").value=p.id;
+    $("stTopPic").innerHTML=g;
+    $("stPth").innerHTML=g;
+    $("stCur").textContent="Stok saat ini: "+p.stock+" pcs";
+    $("stQ").value=p.stock;
+    hint();
+  }
   function buka(id){
     $("stSel").innerHTML=ALL.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>'}).join("");
     pilih(byId(id));$("stSheet").classList.add("show");$("stQ").focus();
