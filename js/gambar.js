@@ -1,6 +1,7 @@
 window.Gambar=(function(){
   var EXT=["png","webp","jpg","jpeg"];
   var FILE={
+    "hero": "ICON MOCHI N LUCKCHUP/ICON MOCHI/mochi.jpg",
     "mochi-marshmallow": "ICON MOCHI N LUCKCHUP/ICON MOCHI/marshmallowcream.png",
     "mochi-strawberry": "ICON MOCHI N LUCKCHUP/ICON MOCHI/strawberry.png",
     "mochi-mango": "ICON MOCHI N LUCKCHUP/ICON MOCHI/mochimango.png",
@@ -23,14 +24,13 @@ window.Gambar=(function(){
       });
     }
     EXT.forEach(function(e){a.push(dir+nama+"."+e)});
-    if(nama==="hero")a.push("ICON MOCHI N LUCKCHUP/ICON MOCHI/mochi.jpg");
     return a;
   }
   function buat(nama,dir,emoji,pref){
     var k=kandidat(nama,dir);
     return '<img class="pic" alt="" src="'+(pref||"")+k[0]+'" data-n="'+nama+'" data-d="'+dir+'" data-i="0" data-e="'+emoji+'" data-p="'+(pref||"")+'" onerror="Gambar.gagal(this)">';
   }
-  G.produk=function(id,emoji,pref,name){return buat(tebakKunci(id,name),"images/produk/",emoji,pref)};
+  G.produk=function(id,emoji,pref){return buat(dasar(id),"images/produk/",emoji,pref)};
   G.umum=function(nama,emoji,pref){return buat(nama,"images/",emoji,pref)};
   G.gagal=function(img){
     var i=+img.getAttribute("data-i")+1,k=kandidat(img.getAttribute("data-n"),img.getAttribute("data-d"));
