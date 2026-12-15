@@ -4,7 +4,7 @@ html:`<div class="app">
   <h1 class="bh1">Kecil, manis,<br><i>bikin bahagia.</i></h1>
   <div class="card brate">
     <div class="rrow"><b>4.9 ★</b><span>500+ pesanan manis</span></div>
-    <div class="hero"><div class="heroimg" id="tgHero">🍡</div><div class="fresh">sejak<br>2021</div></div>
+    <div class="hero"><div class="heroimg" id="tgHero">🍪</div><div class="fresh">sejak<br>2021</div></div>
     <div class="chip2">Lembut di luar<br>Surprise di dalam</div>
   </div>
 
@@ -55,7 +55,7 @@ html:`<div class="app">
 </div>`,
 init:function(){
   document.getElementById("tgBrand").textContent=SHOP.brand;
-  document.getElementById("tgHero").innerHTML='<img class="pic" alt="Kedai Wulan" src="ICON MOCHI N LUCKCHUP/ICON MOCHI/blackpink.jpeg" onerror="if(!this.dataset.t){this.dataset.t=1;this.src=\'ICON MOCHI N LUCKCHUP/ICON MOCHI/blackpink.jpg\'}else{this.outerHTML=\'🍡\'}">';
+  document.getElementById("tgHero").innerHTML='<img class="pic" alt="Dubai Chewy Cookie" src="ICON MOCHI N LUCKCHUP/ICON MOCHI/mochidubai.png" onerror="if(!this.dataset.t){this.dataset.t=1;this.src=\'ICON MOCHI N LUCKCHUP/ICON MOCHI/dubaichewy.png\'}else{this.outerHTML=\'🍪\'}">';
   document.getElementById("tgMochiImg").innerHTML='<img class="pic" alt="Mochi Kedai Wulan" src="ICON MOCHI N LUCKCHUP/ICON MOCHI/mochi.jpg" style="width:100%;height:100%;object-fit:cover;object-position:center 75%;display:block" onerror="this.outerHTML=\'🍡🍡\'">';
   document.getElementById("tgMap").href=SHOP.maps;
   document.getElementById("tgPhone").textContent=SHOP.phone;
