@@ -8,8 +8,6 @@ html:`<div class="app">
     <div class="row"><h2 style="font-size:16px;font-weight:800">Ringkasan Pesanan</h2><button class="ubah" id="ubah" type="button">Ubah</button></div>
     <div id="items" style="margin-top:8px"></div>
     <div class="row sumrow tot"><span>Total</span><span id="grand">Rp 0</span></div>
-    <label class="acara"><input type="checkbox" id="ac"> Pesanan untuk acara (ulang tahun, kantor, hampers, dll.)</label>
-    <div class="dpnote" id="dpn" hidden></div>
     <div class="okbox"><b>Siap untuk Admin Order Card</b><span>Item, jadwal pickup, metode &amp; bukti bayar, dan total</span></div>
     <button class="submit" id="send">Kirim Pesanan <span>➜</span></button>
     <div class="err" id="e-send" role="alert"></div>
@@ -48,9 +46,6 @@ html:`<div class="app">
     <div id="uplw" hidden>
       <label class="upl" for="fl"><span class="ic">⬆</span><b id="flName">Upload Bukti Pembayaran</b><span>JPG / PNG dapat dilihat admin</span></label>
       <input id="fl" type="file" accept="image/*" hidden>
-      <label class="lbl" for="jt">Jam transfer (sesuai bukti)</label>
-      <input class="fld" id="jt" type="time">
-      <div class="modebox">Bukti sah jika waktu transfer maksimal <b>30 menit</b> sebelum pesanan dikirim. Admin memverifikasi dalam <b>15 menit</b>.</div>
     </div>
     <div class="err" id="e-pay"></div>
   </div>
@@ -63,9 +58,8 @@ init:function(){
   var pf=Akun.profil();if(pf){if(pf.nama)$("nm").value=pf.nama;$("asAkun").textContent="Masuk sebagai "+(pf.email||pf.nama)}
   function rp(n){return "Rp "+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,".")}
   function salin(teks,ok){var i=document.createElement("textarea");i.value=teks;i.style.position="fixed";i.style.opacity="0";document.body.appendChild(i);i.select();var b=false;try{b=document.execCommand("copy")}catch(e){}document.body.removeChild(i);toast(b?ok:"Tekan lama untuk menyalin")}
-  // Metode bayar: COD dihapus (hanya self-pickup). Cash = bayar tunai saat pengambilan.
-  var rek=SHOP.rek.no?(SHOP.rek.bank?SHOP.rek.bank+" ":"Rekening ")+SHOP.rek.no+" a.n. "+SHOP.rek.an:"Nomor rekening dikirim admin lewat WhatsApp";
-  var PAYS=[["Transfer",rek],["Cash","Bayar tunai saat pengambilan"],["Qris","Scan QR di bawah"]];
+  // Metode bayar: COD dan Transfer dihapus; hanya self-pickup (Cash saat pengambilan atau Qris).
+  var PAYS=[["Cash","Bayar tunai saat pengambilan"],["Qris","Scan QR di bawah"]];
   var items=[],custom=false,tot=0,pay=null;
   // Isi ringkasan dari keranjang bersama. Kalau keranjang belum pernah diisi, tampil contoh supaya halaman tidak kosong.
   function muat(){
@@ -100,29 +94,19 @@ init:function(){
   }
   $("dt").onchange=isiJam;
   function aturJadwal(){var a=aturan();$("dt").min=a.min;$("mode").innerHTML=a.ket;if($("dt").value&&$("dt").value<a.min)$("dt").value="";isiJam()}
-  // Aturan DP: hanya pesanan custom (dari Racik) atau acara. DP 50% dibayar lewat Transfer/QRIS.
-  function dp(){return custom||$("ac").checked}
-  function bayar(){var half=Math.ceil(tot/2);return pay==="Cash"?{now:0,rest:tot}:dp()?{now:half,rest:tot-half}:{now:tot,rest:0}}
   function gambar(){
-    if(dp()&&pay==="Cash")pay=null;
-    $("dpn").hidden=!dp();
-    $("dpn").innerHTML='<b>Wajib DP 50%</b> untuk pesanan '+(custom?'custom':'acara')+': bayar <b>'+rp(Math.ceil(tot/2))+'</b> sekarang lewat Transfer atau QRIS, sisa <b>'+rp(tot-Math.ceil(tot/2))+'</b> dibayar saat pickup.';
     $("pays").innerHTML="";
-    PAYS.forEach(function(p){var off=dp()&&p[0]==="Cash";var b=document.createElement("button");b.type="button";b.disabled=off;
-      b.className="payopt"+(pay===p[0]?" on":"")+(off?" dis":"");
-      b.innerHTML='<i class="dot"></i><span><b>'+p[0]+'</b><small>'+(off?"Tidak tersedia untuk pesanan dengan DP":p[1])+'</small></span>';
+    PAYS.forEach(function(p){var b=document.createElement("button");b.type="button";
+      b.className="payopt"+(pay===p[0]?" on":"");
+      b.innerHTML='<i class="dot"></i><span><b>'+p[0]+'</b><small>'+p[1]+'</small></span>';
       b.onclick=function(){pay=p[0];gambar()};$("pays").appendChild(b)});
-    var a=bayar();
     $("paynow").hidden=!pay;
-    $("paynow").innerHTML=pay==="Cash"?'Bayar tunai saat pickup: <b>'+rp(tot)+'</b>':pay?'Bayar sekarang: <b>'+rp(a.now)+'</b>'+(a.rest?' (DP 50%) · sisa <b>'+rp(a.rest)+'</b> saat pickup':''):"";
+    $("paynow").innerHTML=pay==="Cash"?'Bayar tunai saat pickup: <b>'+rp(tot)+'</b>':pay?'Bayar sekarang: <b>'+rp(tot)+'</b>':"";
     var det="";
     if(pay==="Qris")det='<div class="qr big"><img src="'+SHOP.qris+'" alt="QRIS Kedai Wulan" onerror="this.parentNode.className=\'qr\';this.parentNode.innerHTML=\'QR<br>QRIS<br><small>menyusul</small>\'"></div>';
-    if(pay==="Transfer"&&SHOP.rek.no)det='<div class="rekbox"><span>'+(SHOP.rek.bank?SHOP.rek.bank+' · ':'')+'a.n. '+SHOP.rek.an+'</span><b>'+SHOP.rek.no+'</b><button type="button" id="cprek">Salin nomor</button></div>';
     $("paydet").innerHTML=det;
-    if($("cprek"))$("cprek").onclick=function(){salin(SHOP.rek.no,"Nomor rekening tersalin")};
-    $("uplw").hidden=!(pay==="Transfer"||pay==="Qris");
+    $("uplw").hidden=pay!=="Qris";
   }
-  $("ac").onchange=gambar;
   $("ubah").onclick=function(){Cart.buka()};
   Cart.view=muat;muat();
   $("fl").onchange=function(){$("flName").textContent=this.files[0]?this.files[0].name:"Upload Bukti Pembayaran"};
@@ -138,16 +122,9 @@ init:function(){
       if($("dt").value<a2.min){bad("e-sched","Tanggal paling cepat untuk pesanan ini: "+tg+".",["dt"]);ok=false}
       else if(a2.jumat&&new Date($("dt").value+"T00:00").getDay()!==5){bad("e-sched","Mochi Dubai hanya bisa diambil hari Jumat.",["dt"]);ok=false}}
     if(!pay){bad("e-pay","Pilih metode pembayaran.");ok=false}
-    else if((pay==="Transfer"||pay==="Qris")&&!$("fl").files[0]){bad("e-pay","Upload bukti pembayaran untuk "+pay+".");ok=false}
-    else if(pay==="Transfer"||pay==="Qris"){
-      if(!$("jt").value){bad("e-pay","Isi jam transfer sesuai bukti.",["jt"]);ok=false}
-      else{var tp=$("jt").value.split(":"),tt=new Date();tt.setHours(+tp[0],+tp[1],0,0);var sel=(Date.now()-tt.getTime())/60000;
-        if(sel<0){tt.setDate(tt.getDate()-1);sel=(Date.now()-tt.getTime())/60000}
-        if(sel>30){bad("e-pay","Bukti hanya sah jika transfer dilakukan maksimal 30 menit sebelum pesanan dikirim. Silakan transfer ulang, lalu kirim bukti baru.",["jt"]);ok=false}}
-    }
+    else if(pay==="Qris"&&!$("fl").files[0]){bad("e-pay","Upload bukti pembayaran untuk Qris.");ok=false}
     if(!ok){toast("Lengkapi data yang ditandai");return}
-    var a=bayar();
-    var t="Order Card · Kedai Wulan\n\nPemesan: "+nm+" ("+wa+")\nJenis: "+(custom?"Custom":"Menu")+($("ac").checked?" · Acara":"")+"\nPickup: "+$("dt").value+" "+$("tm").value+"\nPembayaran: "+pay+(a.now?" "+rp(a.now)+(dp()?" (DP 50%)":""):" (bayar saat pickup)")+($("fl").files[0]?" · bukti: "+$("fl").files[0].name+" (jam transfer "+$("jt").value+")":"")+(a.rest?"\nSisa dibayar saat pickup: "+rp(a.rest):"")+"\nCatatan: "+($("nt").value||"-")+"\n\n";
+    var t="Order Card · Kedai Wulan\n\nPemesan: "+nm+" ("+wa+")\nJenis: "+(custom?"Custom":"Menu")+"\nPickup: "+$("dt").value+" "+$("tm").value+"\nPembayaran: "+pay+(pay==="Cash"?" (bayar saat pickup)":" "+rp(tot))+($("fl").files[0]?" · bukti: "+$("fl").files[0].name:"")+"\nCatatan: "+($("nt").value||"-")+"\n\n";
     items.forEach(function(x){t+="• "+x.name+(x.detail?" — "+x.detail:"")+" · "+rp(x.price)+"\n"});
     var teks=t+"\nTotal: "+rp(tot);
     function tampilkan(nomor){
@@ -157,12 +134,11 @@ init:function(){
     }
     if(!window.sb){tampilkan(null);return} // mode contoh (tanpa Supabase)
     // Supabase: unggah bukti, lalu buat pesanan. Harga dan aturan dicek ulang oleh server.
-    var btn=$("send"),lama=btn.firstChild.nodeValue,butuhBukti=(pay==="Transfer"||pay==="Qris");
+    var btn=$("send"),lama=btn.firstChild.nodeValue,butuhBukti=pay==="Qris";
     btn.disabled=true;btn.firstChild.nodeValue="Mengirim… ";
     (butuhBukti?Pesanan.unggah($("fl").files[0]):Promise.resolve(null)).then(function(path){
-      var p2=$("jt").value.split(":"),t2=new Date();t2.setHours(+p2[0]||0,+p2[1]||0,0,0);if(t2.getTime()>Date.now()+60000)t2.setDate(t2.getDate()-1);
-      return Pesanan.kirim({nama:nm,whatsapp:wa,tanggal:$("dt").value,jam:$("tm").value,catatan:$("nt").value,acara:$("ac").checked,metode:pay,
-        bukti_path:path,waktu_transfer:butuhBukti?t2.toISOString():null,
+      return Pesanan.kirim({nama:nm,whatsapp:wa,tanggal:$("dt").value,jam:$("tm").value,catatan:$("nt").value,acara:false,metode:pay,
+        bukti_path:path,waktu_transfer:null,
         items:items.map(function(x){return(x.id&&x.src==="menu")?{produk_id:x.id,jumlah:x.qty}:{custom:true,nama:(x.id?Cart.info[x.id].name:x.name),detail:x.detail||"",jumlah:x.qty||1}})});
     }).then(function(r){
       Cart.menu={};Cart.info={};Cart.items=[];Cart.touched=true;Cart.notif();
