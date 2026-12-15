@@ -6,7 +6,26 @@
 window.Gambar=(function(){
   var EXT=["png","webp","jpg","jpeg"];
   var FILE={
-    // "mochi-mango":"images/produk/MangoMochi.png",
+    // --- LUKCHUP ---
+    "lukchup-cabai":"ICON MOCHI N LUCKCHUP/ICON LUCKCHUP/cabai.png",
+    "lukchup-cherry":"ICON MOCHI N LUCKCHUP/ICON LUCKCHUP/cherry.png",
+    "lukchup-jagung":"ICON MOCHI N LUCKCHUP/ICON LUCKCHUP/jagung.png",
+    "lukchup-mangga":"ICON MOCHI N LUCKCHUP/ICON LUCKCHUP/mangga.png",
+    "lukchup-peach":"ICON MOCHI N LUCKCHUP/ICON LUCKCHUP/peach.png",
+    "lukchup-pisang":"ICON MOCHI N LUCKCHUP/ICON LUCKCHUP/pisang.png",
+    "lukchup-strawberry":"ICON MOCHI N LUCKCHUP/ICON LUCKCHUP/strawberry.png",
+
+    // --- MOCHI ---
+    "mochi-chococream":"ICON MOCHI N LUCKCHUP/ICON MOCHI/chococream.png",
+    "mochi-coklat":"ICON MOCHI N LUCKCHUP/ICON MOCHI/coklat.png",
+    "mochi-dubaichewy":"ICON MOCHI N LUCKCHUP/ICON MOCHI/dubaichewy.png",
+    "mochi-mangga":"ICON MOCHI N LUCKCHUP/ICON MOCHI/mangga.png",
+    "mochi-marshmallowcream":"ICON MOCHI N LUCKCHUP/ICON MOCHI/marshmallowcream.png",
+    "mochi-matcha":"ICON MOCHI N LUCKCHUP/ICON MOCHI/matcha.png",
+    "mochi-oreo":"ICON MOCHI N LUCKCHUP/ICON MOCHI/oreo.png",
+    "mochi-redvelvet":"ICON MOCHI N LUCKCHUP/ICON MOCHI/redvelvet.png",
+    "mochi-strawberry":"ICON MOCHI N LUCKCHUP/ICON MOCHI/strawberry.png",
+    "mochi-strawberryjam":"ICON MOCHI N LUCKCHUP/ICON MOCHI/strawberryjam.png"
   };
   var G={};
   function dasar(id){return id.indexOf("m-")===0?"mochi-"+id.slice(2):"lukchup-"+id}
