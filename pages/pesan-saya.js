@@ -33,7 +33,7 @@ init:function(){
     try{var raw=localStorage.getItem(MY_ORDERS_KEY);return raw?JSON.parse(raw):[]}catch(e){return []}
   }
   function simpanPesananLokal(arr){
-    try{localStorage.setItem(MY_ORDERS_KEY,JSON.stringify(arr.slice(0,25)))}catch(e){}
+    try{localStorage.setItem(MY_ORDERS_KEY,JSON.stringify(arr.slice(0,30)))}catch(e){}
   }
   function bacaNotifLokal(){
     try{var raw=localStorage.getItem(MY_NOTIFS_KEY);return raw?JSON.parse(raw):[]}catch(e){return []}
@@ -51,6 +51,11 @@ init:function(){
       waktu:new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})
     });
     simpanNotifLokal(list);
+  }
+  function formatRupiah(val){
+    if(typeof val==="string"&&val.trim().indexOf("Rp")===0)return val.trim();
+    var num=Number(val)||0;
+    return num>0?"Rp "+num.toString().replace(/\B(?=(\d{3})+(?!\d))/g,"."):"Rp 0";
   }
   function formatStatusPelanggan(rawStatus){
     var s=String(rawStatus||"menunggu").toLowerCase().trim();
@@ -118,6 +123,7 @@ init:function(){
     box.innerHTML=list.map(function(o){
       var st=formatStatusPelanggan(o.status);
       var jadwal=(o.tanggal&&o.tanggal!=="-")?(o.tanggal+(o.jam?" · "+o.jam:"")):"Jadwal belum tercatat";
+      var totalTampil=formatRupiah(o.total);
       return '<div style="border:1.5px solid '+st.border+';border-radius:20px;padding:13px 14px;margin-bottom:10px;background:'+st.bubbleBg+';box-shadow:0 4px 12px rgba(236,72,153,0.06)">'+
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'+
           '<span style="font-size:13px;font-weight:800;color:#be185d;background:#fdf2f8;padding:4px 10px;border-radius:999px">🛒 #'+o.nomor+'</span>'+
@@ -129,28 +135,68 @@ init:function(){
         '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:11px;color:#4b5563">'+
           '<span style="background:#fff;border:1px solid #f3f4f6;padding:3px 9px;border-radius:999px">Pickup: '+jadwal+'</span>'+
           '<span style="background:#fff;border:1px solid #f3f4f6;padding:3px 9px;border-radius:999px">Bayar: '+(o.metode||"-")+'</span>'+
-          (o.total&&o.total!=="Rp 0"?'<span style="background:#fff;border:1px solid #f3f4f6;padding:3px 9px;border-radius:999px;font-weight:700;color:#111827">'+o.total+'</span>':'')+
+          (totalTampil&&totalTampil!=="Rp 0"?'<span style="background:#fff;border:1px solid #f3f4f6;padding:3px 9px;border-radius:999px;font-weight:700;color:#111827">'+totalTampil+'</span>':'')+
         '</div>'+
         (o.ringkas?'<div style="font-size:11.5px;color:#4b5563;margin-top:8px"><b>Item:</b> '+o.ringkas+'</div>':'')+
         (o.catatan?'<div style="font-size:11.5px;color:#6b7280;margin-top:3px"><b>Catatan:</b> '+o.catatan+'</div>':'')+
       '</div>';
     }).join("");
   }
+  function petaRowSupabase(r){
+    var items=Array.isArray(r.pesanan_item)?r.pesanan_item:[];
+    var ringkas=items.map(function(i){return (i.nama||"Item")+(Number(i.jumlah)>1?" ×"+i.jumlah:"")}).join(", ");
+    return {
+      nomor:r.nomor,
+      status:r.status||"menunggu",
+      tanggal:r.tanggal_ambil||"-",
+      jam:r.jam_ambil||"",
+      metode:r.metode_bayar==="Qris"?"QRIS":(r.metode_bayar||"-"),
+      total:formatRupiah(r.total),
+      ringkas:ringkas,
+      catatan:r.catatan||""
+    };
+  }
   function sinkronSupabase(beriToast){
     var lokal=bacaPesananLokal();
     gambarBubble(lokal);
-    if(!window.sb||!window.sb.from||!lokal.length)return;
-    var nomorList=lokal.map(function(x){return x.nomor}).filter(Boolean);
-    if(!nomorList.length)return;
-    window.sb.from("pesanan").select("nomor,status,catatan").in("nomor",nomorList).then(function(res){
-      if(res&&!res.error&&Array.isArray(res.data)&&res.data.length){
+    if(!window.sb||!window.sb.from)return;
+
+    var ambilUserId=Promise.resolve(null);
+    if(window.sb.auth&&typeof window.sb.auth.getUser==="function"){
+      ambilUserId=window.sb.auth.getUser().then(function(u){return u&&u.data&&u.data.user?u.data.user.id:null}).catch(function(){return null});
+    }
+
+    ambilUserId.then(function(uid){
+      var queries=[];
+      var nomorList=lokal.map(function(x){return x.nomor}).filter(Boolean);
+      if(nomorList.length){
+        queries.push(window.sb.from("pesanan").select("*, pesanan_item(*)").in("nomor",nomorList));
+      }
+      if(uid){
+        queries.push(window.sb.from("pesanan").select("*, pesanan_item(*)").eq("user_id",uid).order("dibuat_pada",{ascending:false}).limit(20));
+      }
+      if(!queries.length)return;
+
+      Promise.all(queries).then(function(results){
         var mapRow={};
-        res.data.forEach(function(r){if(r.nomor)mapRow[String(r.nomor)]=r});
+        results.forEach(function(res){
+          if(res&&!res.error&&Array.isArray(res.data)){
+            res.data.forEach(function(r){if(r.nomor)mapRow[String(r.nomor)]=r});
+          }
+        });
+        var keys=Object.keys(mapRow);
+        if(!keys.length)return;
+
         var adaPerubahan=false;
         var ringkasPerubahan=[];
-        var updateList=lokal.map(function(item){
+        var lokalByNomor={};
+        lokal.forEach(function(x){if(x.nomor)lokalByNomor[String(x.nomor)]=x});
+
+        var merged=lokal.map(function(item){
           var match=mapRow[String(item.nomor)];
-          if(match&&match.status&&String(match.status)!==String(item.status)){
+          if(!match)return item;
+          var mapped=petaRowSupabase(match);
+          if(match.status&&String(match.status)!==String(item.status)){
             var infoLama=formatStatusPelanggan(item.status);
             var infoBaru=formatStatusPelanggan(match.status);
             adaPerubahan=true;
@@ -158,19 +204,34 @@ init:function(){
               tambahNotif(item.nomor,infoBaru.label,infoBaru.letak);
               ringkasPerubahan.push("#"+item.nomor+" → "+infoBaru.label);
             }
-            return Object.assign({},item,{status:match.status,catatan:match.catatan||item.catatan});
           }
-          return item;
+          return Object.assign({},item,{
+            status:match.status||item.status,
+            catatan:match.catatan||item.catatan,
+            total:Number(match.total)>0?formatRupiah(match.total):item.total,
+            ringkas:mapped.ringkas||item.ringkas,
+            tanggal:mapped.tanggal!="-"?mapped.tanggal:item.tanggal,
+            jam:mapped.jam||item.jam,
+            metode:mapped.metode!="-"?mapped.metode:item.metode
+          });
         });
+
+        keys.forEach(function(no){
+          if(!lokalByNomor[no]){
+            merged.unshift(petaRowSupabase(mapRow[no]));
+            adaPerubahan=true;
+          }
+        });
+
         if(adaPerubahan){
-          simpanPesananLokal(updateList);
-          gambarBubble(updateList);
+          simpanPesananLokal(merged);
+          gambarBubble(merged);
           if(beriToast&&ringkasPerubahan.length&&typeof toast==="function"){
             toast("Notifikasi baru: "+ringkasPerubahan.join(", "));
           }
         }
-      }
-    }).catch(function(){});
+      }).catch(function(){});
+    });
   }
 
   if($("backToPesan")){
