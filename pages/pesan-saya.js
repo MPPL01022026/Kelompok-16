@@ -1,186 +1,252 @@
-Pages.pesanSaya={
-html:`<div class="app">
-  <div class="row" style="align-items:center;gap:10px">
-    <div>
-      <div class="eyebrow">Status &amp; Notifikasi</div>
-      <h1>Pesanan Saya.</h1>
-    </div>
-    <button type="button" id="backToPesan" class="ubah" style="padding:9px 14px;border-radius:999px">← Form Pesan</button>
-  </div>
-  <p class="lead">Pantau status pesananmu dalam bentuk bubble dan dapatkan notifikasi saat admin memperbarui status pesanan.</p>
+function petaRowSupabase(r){
+  var items=Array.isArray(r.pesanan_item)?r.pesanan_item:[];
+  var ringkas=items.map(function(i){return (i.nama||"Item")+(Number(i.jumlah)>1?" ×"+i.jumlah:"")}).join(", ");
+  return {
+    nomor:r.nomor,
+    status:r.status||"menunggu",
+    tanggal:r.tanggal_ambil||"-",
+    jam:r.jam_ambil||"",
+    metode:r.metode_bayar==="Qris"?"QRIS":(r.metode_bayar||"-"),
+    total:typeof formatRupiah==="function"?formatRupiah(r.total):(r.total||0),
+    ringkas:ringkas,
+    catatan:r.catatan||""
+  };
+}
 
-  <div class="card">
-    <div class="row">
-      <div style="display:flex;align-items:center;gap:8px">
-        <h2 style="font-size:16px;font-weight:800">Notifikasi &amp; Bubble Pesanan</h2>
-        <span id="pesanSayaBadge" style="display:none;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#ec4899;color:#fff">0</span>
-      </div>
-      <button class="ubah" id="refreshPesanSaya" type="button">Muat Ulang</button>
-    </div>
-
-    <div id="pesanSayaNotifBox" style="display:none;margin-top:10px"></div>
-    <div id="pesanSayaList" style="margin-top:12px"></div>
-  </div>
-</div>`,
-init:function(){
-  function $(i){return document.getElementById(i)}
-  if(!Akun.sudah()){Akun.balik="#/pesan-saya";location.hash="#/masuk";return}
-
+function sinkronSupabase(beriToast){
   var MY_ORDERS_KEY="KW_PESANAN_SAYA";
   var MY_NOTIFS_KEY="KW_NOTIF_PESANAN";
 
-  function bacaPesananLokal(){
+  function bacaLokal(){
     try{var raw=localStorage.getItem(MY_ORDERS_KEY);return raw?JSON.parse(raw):[]}catch(e){return []}
   }
-  function simpanPesananLokal(arr){
-    try{localStorage.setItem(MY_ORDERS_KEY,JSON.stringify(arr.slice(0,25)))}catch(e){}
+  function simpanLokal(arr){
+    try{localStorage.setItem(MY_ORDERS_KEY,JSON.stringify(arr||[]))}catch(e){}
   }
-  function bacaNotifLokal(){
+  function bacaNotif(){
     try{var raw=localStorage.getItem(MY_NOTIFS_KEY);return raw?JSON.parse(raw):[]}catch(e){return []}
   }
-  function simpanNotifLokal(arr){
-    try{localStorage.setItem(MY_NOTIFS_KEY,JSON.stringify(arr.slice(0,15)))}catch(e){}
-  }
-  function tambahNotif(nomor,labelBaru,letakBaru){
-    var list=bacaNotifLokal();
-    list.unshift({
-      id:Date.now()+"_"+Math.random().toString(36).slice(2,6),
-      nomor:nomor,
-      label:labelBaru,
-      pesan:"Pesanan #"+nomor+" berubah menjadi "+labelBaru+" — "+letakBaru,
-      waktu:new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})
-    });
-    simpanNotifLokal(list);
-  }
-  function formatStatusPelanggan(rawStatus){
-    var s=String(rawStatus||"menunggu").toLowerCase().trim();
-    if(s.indexOf("batal")>=0||s.indexOf("cancel")>=0||s.indexOf("tolak")>=0){
-      return {label:"Dibatalkan",letak:"Pesanan dibatalkan · tidak dilanjutkan ke pickup",warna:"#b91c1c",bg:"#fef2f2",border:"#fecaca",bubbleBg:"#fffafa"};
-    }
-    if(s.indexOf("selesai")>=0||s.indexOf("complet")>=0||s.indexOf("done")>=0){
-      return {label:"Pesanan Selesai",letak:"Pesanan sudah selesai dan siap diambil di Kedai Wulan",warna:"#15803d",bg:"#dcfce7",border:"#86efac",bubbleBg:"#f7fef9"};
-    }
-    if(s.indexOf("disiap")>=0||s.indexOf("dibuat")>=0||s.indexOf("buat")>=0||s.indexOf("proses")>=0||s.indexOf("process")>=0||s.indexOf("racik")>=0){
-      return {label:"Pesanan Sedang Dibuat",letak:"Pesanan sedang dibuat / disiapkan di Kedai Wulan (Self-Pickup)",warna:"#b45309",bg:"#fef3c7",border:"#fcd34d",bubbleBg:"#fffdf7"};
-    }
-    if(s.indexOf("konfirm")>=0||s.indexOf("confirm")>=0||s.indexOf("terima")>=0||s.indexOf("accept")>=0||s.indexOf("siap")>=0||s.indexOf("ready")>=0||s.indexOf("ambil")>=0||s.indexOf("pickup")>=0){
-      return {label:"Dikonfirmasi",letak:"Sudah dikonfirmasi admin · masuk antrean pembuatan di Kedai Wulan",warna:"#1d4ed8",bg:"#dbeafe",border:"#93c5fd",bubbleBg:"#f8fbff"};
-    }
-    return {label:"Menunggu Konfirmasi",letak:"Pesanan sudah masuk ke admin · menunggu konfirmasi",warna:"#4b5563",bg:"#f3f4f6",border:"#e5e7eb",bubbleBg:"#ffffff"};
-  }
-  function gambarNotif(){
-    var box=$("pesanSayaNotifBox");
-    var badge=$("pesanSayaBadge");
-    var notifs=bacaNotifLokal();
-    if(badge){
-      if(notifs.length>0){
-        badge.style.display="inline-block";
-        badge.textContent=notifs.length+" Baru";
-      }else{
-        badge.style.display="none";
-      }
-    }
-    if(!box)return;
-    if(!notifs.length){
-      box.style.display="none";
-      box.innerHTML="";
-      return;
-    }
-    box.style.display="block";
-    box.innerHTML='<div style="background:#fdf2f8;border:1.5px solid #f9a8d4;border-radius:16px;padding:10px 12px">'+
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">'+
-        '<span style="font-size:12px;font-weight:800;color:#be185d">🔔 Notifikasi Status Pesanan</span>'+
-        '<button type="button" id="clearNotifBtn" style="border:1px solid #f9a8d4;background:#fff;color:#be185d;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;cursor:pointer">Tandai Dibaca</button>'+
-      '</div>'+
-      notifs.slice(0,5).map(function(n){
-        return '<div style="background:#fff;border:1px solid #fce7f3;border-radius:12px;padding:8px 10px;margin-top:6px;font-size:12px;color:#1f2937">'+
-          '<b>'+n.pesan+'</b>'+
-          '<div style="font-size:10.5px;color:#9ca3af;margin-top:2px">Pukul '+n.waktu+'</div>'+
-        '</div>';
-      }).join("")+
-    '</div>';
-    var btnClear=$("clearNotifBtn");
-    if(btnClear){
-      btnClear.onclick=function(){
-        simpanNotifLokal([]);
-        gambarNotif();
-      };
-    }
-  }
-  function gambarBubble(list){
-    var box=$("pesanSayaList");
-    if(!box)return;
-    gambarNotif();
-    if(!list||!list.length){
-      box.innerHTML='<div style="border:1px dashed #f9a8d4;border-radius:18px;padding:16px;background:#fffafd;text-align:center;font-size:12.5px;color:#6b7280">Belum ada pesanan tersimpan di perangkat ini. Klik <b>← Form Pesan</b> untuk membuat pesanan baru.</div>';
-      return;
-    }
-    box.innerHTML=list.map(function(o){
-      var st=formatStatusPelanggan(o.status);
-      var jadwal=(o.tanggal&&o.tanggal!=="-")?(o.tanggal+(o.jam?" · "+o.jam:"")):"Jadwal belum tercatat";
-      return '<div style="border:1.5px solid '+st.border+';border-radius:20px;padding:13px 14px;margin-bottom:10px;background:'+st.bubbleBg+';box-shadow:0 4px 12px rgba(236,72,153,0.06)">'+
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'+
-          '<span style="font-size:13px;font-weight:800;color:#be185d;background:#fdf2f8;padding:4px 10px;border-radius:999px">🛒 #'+o.nomor+'</span>'+
-          '<span style="font-size:11.5px;font-weight:800;padding:4px 11px;border-radius:999px;color:'+st.warna+';background:'+st.bg+'">'+st.label+'</span>'+
-        '</div>'+
-        '<div style="margin-top:9px;background:#fff;border:1px solid #f3f4f6;border-radius:14px;padding:9px 11px;font-size:12px;color:#1f2937">'+
-          '<b>Letak &amp; Status:</b> '+st.letak+
-        '</div>'+
-        '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:11px;color:#4b5563">'+
-          '<span style="background:#fff;border:1px solid #f3f4f6;padding:3px 9px;border-radius:999px">Pickup: '+jadwal+'</span>'+
-          '<span style="background:#fff;border:1px solid #f3f4f6;padding:3px 9px;border-radius:999px">Bayar: '+(o.metode||"-")+'</span>'+
-          (o.total&&o.total!=="Rp 0"?'<span style="background:#fff;border:1px solid #f3f4f6;padding:3px 9px;border-radius:999px;font-weight:700;color:#111827">'+o.total+'</span>':'')+
-        '</div>'+
-        (o.ringkas?'<div style="font-size:11.5px;color:#4b5563;margin-top:8px"><b>Item:</b> '+o.ringkas+'</div>':'')+
-        (o.catatan?'<div style="font-size:11.5px;color:#6b7280;margin-top:3px"><b>Catatan:</b> '+o.catatan+'</div>':'')+
-      '</div>';
-    }).join("");
-  }
-  function sinkronSupabase(beriToast){
-    var lokal=bacaPesananLokal();
-    gambarBubble(lokal);
-    if(!window.sb||!window.sb.from||!lokal.length)return;
-    var nomorList=lokal.map(function(x){return x.nomor}).filter(Boolean);
-    if(!nomorList.length)return;
-    window.sb.from("pesanan").select("nomor,status,catatan").in("nomor",nomorList).then(function(res){
-      if(res&&!res.error&&Array.isArray(res.data)&&res.data.length){
-        var mapRow={};
-        res.data.forEach(function(r){if(r.nomor)mapRow[String(r.nomor)]=r});
-        var adaPerubahan=false;
-        var ringkasPerubahan=[];
-        var updateList=lokal.map(function(item){
-          var match=mapRow[String(item.nomor)];
-          if(match&&match.status&&String(match.status)!==String(item.status)){
-            var infoLama=formatStatusPelanggan(item.status);
-            var infoBaru=formatStatusPelanggan(match.status);
-            adaPerubahan=true;
-            if(infoLama.label!==infoBaru.label){
-              tambahNotif(item.nomor,infoBaru.label,infoBaru.letak);
-              ringkasPerubahan.push("#"+item.nomor+" → "+infoBaru.label);
-            }
-            return Object.assign({},item,{status:match.status,catatan:match.catatan||item.catatan});
-          }
-          return item;
-        });
-        if(adaPerubahan){
-          simpanPesananLokal(updateList);
-          gambarBubble(updateList);
-          if(beriToast&&ringkasPerubahan.length&&typeof toast==="function"){
-            toast("Notifikasi baru: "+ringkasPerubahan.join(", "));
-          }
-        }
-      }
-    }).catch(function(){});
+  function simpanNotif(arr){
+    try{localStorage.setItem(MY_NOTIFS_KEY,JSON.stringify(arr||[]))}catch(e){}
   }
 
-  if($("backToPesan")){
-    $("backToPesan").onclick=function(){location.hash="#/pesan"};
+  var lokal=bacaLokal();
+  if(typeof gambarBubble==="function")gambarBubble(lokal);
+  if(!window.sb||!window.sb.from)return Promise.resolve();
+
+  var nomorList=lokal.map(function(x){return x.nomor}).filter(Boolean);
+  var queries=[];
+  if(nomorList.length){
+    queries.push(
+      window.sb.from("pesanan")
+        .select("nomor,status,catatan,total,tanggal_ambil,jam_ambil,metode_bayar,user_id,pesanan_item")
+        .in("nomor",nomorList)
+    );
   }
-  if($("refreshPesanSaya")){
-    $("refreshPesanSaya").onclick=function(){
-      sinkronSupabase(true);
-      if(typeof toast==="function")toast("Status pesanan diperbarui");
+
+  var ambilUid=Promise.resolve(null);
+  if(window.sb.auth&&typeof window.sb.auth.getUser==="function"){
+    ambilUid=window.sb.auth.getUser()
+      .then(function(u){return u&&u.data&&u.data.user?u.data.user.id:null})
+      .catch(function(){return null});
+  }
+
+  return ambilUid.then(function(uid){
+    if(uid){
+      queries.push(
+        window.sb.from("pesanan")
+          .select("nomor,status,catatan,total,tanggal_ambil,jam_ambil,metode_bayar,user_id,pesanan_item")
+          .eq("user_id",uid)
+          .order("dibuat_pada",{ascending:false})
+          .limit(25)
+      );
+    }
+    if(!queries.length)return;
+
+    return Promise.all(queries).then(function(results){
+      var mapRow={};
+      results.forEach(function(res){
+        if(res&&!res.error&&Array.isArray(res.data)){
+          res.data.forEach(function(r){if(r.nomor)mapRow[String(r.nomor)]=r});
+        }else if(res&&res.error&&beriToast&&typeof toast==="function"){
+          toast("Gagal sinkron: "+res.error.message);
+        }
+      });
+
+      var keys=Object.keys(mapRow);
+      if(!keys.length)return;
+
+      var adaPerubahan=false;
+      var ringkasPerubahan=[];
+      var lokalByNomor={};
+      lokal.forEach(function(x){if(x.nomor)lokalByNomor[String(x.nomor)]=x});
+
+      var merged=lokal.map(function(item){
+        var match=mapRow[String(item.nomor)];
+        if(!match)return item;
+        var mapped=petaRowSupabase(match);
+        if(match.status&&String(match.status).toLowerCase()!==String(item.status||"").toLowerCase()){
+          adaPerubahan=true;
+          var labelBaru=mapped.status;
+          var notifs=bacaNotif();
+          notifs.unshift({
+            nomor:item.nomor,
+            status:labelBaru,
+            waktu:new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})
+          });
+          simpanNotif(notifs.slice(0,20));
+          ringkasPerubahan.push("#"+item.nomor+" → "+labelBaru);
+        }
+        return Object.assign({},item,{
+          status:match.status||item.status,
+          catatan:match.catatan||item.catatan,
+          total:Number(match.total)>0&&typeof formatRupiah==="function"?formatRupiah(match.total):item.total,
+          tanggal:mapped.tanggal!=="-"?mapped.tanggal:item.tanggal,
+          jam:mapped.jam||item.jam,
+          metode:mapped.metode!=="-"?mapped.metode:item.metode,
+          ringkas:mapped.ringkas||item.ringkas
+        });
+      });
+
+      keys.forEach(function(no){
+        if(!lokalByNomor[no]){
+          merged.unshift(petaRowSupabase(mapRow[no]));
+          adaPerubahan=true;
+        }
+      });
+
+      simpanLokal(merged);
+      if(typeof gambarBubble==="function")gambarBubble(merged);
+      if(adaPerubahan&&beriToast&&ringkasPerubahan.length&&typeof toast==="function"){
+        toast("Status diperbarui: "+ringkasPerubahan.join(", "));
+      }
+    }).catch(function(){});
+  });
+}
+
+Pages["pesan-saya"]={
+  html:`<div class="app">
+    <div class="row" style="align-items:center;gap:10px">
+      <div>
+        <div class="eyebrow">Status &amp; Notifikasi</div>
+        <h1>Pesanan Saya.</h1>
+      </div>
+      <button type="button" id="backToPesan" class="ubah" style="padding:9px 14px;border-radius:999px">← Form Pesan</button>
+    </div>
+    <p class="lead">Pantau status pesananmu dalam bentuk bubble dan dapatkan notifikasi saat admin memperbarui status pesanan.</p>
+
+    <div class="card">
+      <div class="row">
+        <div style="display:flex;align-items:center;gap:8px">
+          <h2 style="font-size:16px;font-weight:800">Notifikasi &amp; Bubble Pesanan</h2>
+          <span id="pesanSayaBadge" style="display:none;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#ec4899;color:#fff">0</span>
+        </div>
+        <button class="ubah" id="refreshPesanSaya" type="button">Muat Ulang</button>
+      </div>
+
+      <div id="pesanSayaNotifBox" style="display:none;margin-top:10px"></div>
+      <div id="pesanSayaList" style="margin-top:12px"></div>
+    </div>
+  </div>`,
+
+  init:function(){
+    function $(id){return document.getElementById(id)}
+
+    // Jika objek Akun aktif dan belum login, arahkan ke halaman masuk
+    if(window.Akun&&typeof Akun.sudah==="function"&&!Akun.sudah()){
+      Akun.balik="#/pesan-saya";
+      location.hash="#/masuk";
+      return;
+    }
+
+    var MY_ORDERS_KEY="KW_PESANAN_SAYA";
+    var MY_NOTIFS_KEY="KW_NOTIF_PESANAN";
+
+    function bacaPesanan(){
+      try{var raw=localStorage.getItem(MY_ORDERS_KEY);return raw?JSON.parse(raw):[]}catch(e){return []}
+    }
+    function bacaNotif(){
+      try{var raw=localStorage.getItem(MY_NOTIFS_KEY);return raw?JSON.parse(raw):[]}catch(e){return []}
+    }
+
+    function renderTampilan(){
+      var daftar=bacaPesanan();
+      var notifs=bacaNotif();
+      var listEl=$("pesanSayaList");
+      var notifBox=$("pesanSayaNotifBox");
+      var badgeEl=$("pesanSayaBadge");
+
+      if(badgeEl){
+        if(daftar.length>0){
+          badgeEl.textContent=String(daftar.length);
+          badgeEl.style.display="inline-flex";
+        }else{
+          badgeEl.style.display="none";
+        }
+      }
+
+      if(notifBox){
+        if(notifs.length>0){
+          notifBox.style.display="block";
+          notifBox.innerHTML=notifs.slice(0,5).map(function(n){
+            return '<div style="padding:8px 12px;margin-bottom:6px;border-radius:12px;background:#fdf2f8;border:1px solid #fbcfe8;font-size:12px;color:#9d174d"><b>#'+(n.nomor||"-")+'</b> → '+(n.status||"Diperbarui")+(n.waktu?' <span style="opacity:.7">('+n.waktu+')</span>':'')+'</div>';
+          }).join("");
+        }else{
+          notifBox.style.display="none";
+          notifBox.innerHTML="";
+        }
+      }
+
+      if(listEl){
+        if(!daftar.length){
+          listEl.innerHTML='<div style="padding:16px;border-radius:14px;background:#fff5f8;border:1px dashed #f9a8d4;text-align:center;font-size:13px;color:#9d174d">Belum ada pesanan tercatat di perangkat ini.</div>';
+          return;
+        }
+        listEl.innerHTML=daftar.map(function(item){
+          var no=item.nomor||"-";
+          var st=item.status||"menunggu";
+          var tgl=[item.tanggal,item.jam].filter(Boolean).join(" · ");
+          return '<div style="padding:12px 14px;margin-bottom:10px;border-radius:16px;background:#fff;border:1.5px solid #fbcfe8;box-shadow:0 4px 12px rgba(236,72,153,.08)">'
+            +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">'
+            +'<b style="font-size:14px;color:#831843">Pesanan #'+no+'</b>'
+            +'<span style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:#fce7f3;color:#be185d">'+st+'</span>'
+            +'</div>'
+            +(item.ringkas?'<div style="font-size:12px;color:#374151;margin-bottom:4px">'+item.ringkas+'</div>':'')
+            +'<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#6b7280">'
+            +'<span>'+(tgl||"-")+'</span>'
+            +'<b style="color:#be185d">'+(item.total||"")+'</b>'
+            +'</div>'
+            +'</div>';
+        }).join("");
+      }
+    }
+
+    window.gambarBubble=function(){
+      renderTampilan();
     };
+
+    var btnBack=$("backToPesan");
+    if(btnBack){
+      btnBack.onclick=function(){location.hash="#/pesan"};
+    }
+
+    var btnRefresh=$("refreshPesanSaya");
+    if(btnRefresh){
+      btnRefresh.onclick=function(){
+        renderTampilan();
+        var p=sinkronSupabase(true);
+        if(p&&typeof p.then==="function"){
+          p.then(renderTampilan);
+        }
+      };
+    }
+
+    renderTampilan();
+    var awal=sinkronSupabase(false);
+    if(awal&&typeof awal.then==="function"){
+      awal.then(renderTampilan);
+    }
   }
-  sinkronSupabase(true);
-}};
+};
+
+Pages.pesanSaya=Pages["pesan-saya"];
