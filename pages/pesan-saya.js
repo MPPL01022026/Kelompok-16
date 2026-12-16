@@ -173,7 +173,7 @@ init:function(){
         queries.push(window.sb.from("pesanan").select("*, pesanan_item(*)").in("nomor",nomorList));
       }
       if(uid){
-        queries.push(window.sb.from("pesanan").select("*, pesanan_item(*)").eq("user_id",uid).order("dibuat_pada",{ascending:false}).limit(20));
+        queries.push(window.sb.from("pesanan").select("*, pesanan_item(*)").eq("user_id",uid).order("dibuat_pada",{ascending:false}).limit(25));
       }
       if(!queries.length)return;
 
@@ -223,12 +223,10 @@ init:function(){
           }
         });
 
-        if(adaPerubahan){
-          simpanPesananLokal(merged);
-          gambarBubble(merged);
-          if(beriToast&&ringkasPerubahan.length&&typeof toast==="function"){
-            toast("Notifikasi baru: "+ringkasPerubahan.join(", "));
-          }
+        simpanPesananLokal(merged);
+        gambarBubble(merged);
+        if(adaPerubahan&&beriToast&&ringkasPerubahan.length&&typeof toast==="function"){
+          toast("Notifikasi baru: "+ringkasPerubahan.join(", "));
         }
       }).catch(function(){});
     });
@@ -244,5 +242,10 @@ init:function(){
     };
   }
   sinkronSupabase(true);
+  clearInterval(window._psPoll);
+  window._psPoll=setInterval(function(){
+    if(!$("pesanSayaList")){clearInterval(window._psPoll);return}
+    sinkronSupabase(false);
+  },15000);
 }};
 Pages.pesanSaya=Pages["pesan-saya"];
