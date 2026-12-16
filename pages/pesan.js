@@ -49,6 +49,15 @@ html:`<div class="app">
     </div>
     <div class="err" id="e-pay"></div>
   </div>
+
+  <div class="card" id="myOrdersCard" style="margin-top:14px">
+    <div class="row">
+      <h2 style="font-size:16px;font-weight:800">Pesanan Anda</h2>
+      <button class="ubah" id="refreshMyOrders" type="button">Muat Ulang</button>
+    </div>
+    <p class="lead" style="margin-top:4px;font-size:13px">Pantau status pesananmu: dikonfirmasi, diproses/posisi pickup, selesai, atau dibatalkan.</p>
+    <div id="myOrdersList" style="margin-top:8px"></div>
+  </div>
 </div>
 <div class="sheet" id="psheet"><div class="box"><h3>Order Card</h3><pre id="psum"></pre><button id="pwa">Kirim ke WhatsApp</button><button id="pcopy">Salin pesanan</button><button class="alt" id="pclose">Tutup</button></div></div>`,
 init:function(){
@@ -61,6 +70,93 @@ init:function(){
   // Metode bayar: COD dan Transfer dihapus; hanya self-pickup (Cash saat pengambilan atau Qris).
   var PAYS=[["Cash","Bayar tunai saat pengambilan"],["Qris","Scan QR di bawah"]];
   var items=[],custom=false,tot=0,pay=null;
+
+  var MY_ORDERS_KEY="KW_PESANAN_SAYA";
+  function bacaPesananLokal(){
+    try{var raw=localStorage.getItem(MY_ORDERS_KEY);return raw?JSON.parse(raw):[]}catch(e){return []}
+  }
+  function simpanPesananLokal(arr){
+    try{localStorage.setItem(MY_ORDERS_KEY,JSON.stringify(arr.slice(0,25)))}catch(e){}
+  }
+  function catatPesananBaru(nomor,ringkas){
+    var list=bacaPesananLokal();
+    var kode=nomor?String(nomor):("LOKAL-"+Date.now().toString().slice(-5));
+    var filtered=list.filter(function(item){return String(item.nomor)!==kode});
+    filtered.unshift({
+      nomor:kode,
+      status:"menunggu",
+      tanggal:$("dt").value||"-",
+      jam:$("tm").value||"-",
+      metode:pay||"-",
+      total:rp(tot),
+      catatan:($("nt").value||"").trim(),
+      ringkas:ringkas||"",
+      updatedAt:new Date().toISOString()
+    });
+    simpanPesananLokal(filtered);
+    muatStatusPesananAnda();
+  }
+  function formatStatusPelanggan(rawStatus){
+    var s=String(rawStatus||"menunggu").toLowerCase();
+    if(s.indexOf("batal")>=0||s.indexOf("cancel")>=0||s.indexOf("tolak")>=0){
+      return {label:"Dibatalkan",letak:"Pesanan dibatalkan · tidak dilanjutkan ke pickup",warna:"#b91c1c",bg:"#fef2f2"};
+    }
+    if(s.indexOf("selesai")>=0||s.indexOf("complet")>=0||s.indexOf("done")>=0){
+      return {label:"Selesai",letak:"Pesanan sudah selesai / diterima di titik pickup",warna:"#15803d",bg:"#f0fdf4"};
+    }
+    if(s.indexOf("konfirm")>=0||s.indexOf("confirm")>=0||s.indexOf("terima")>=0||s.indexOf("accept")>=0){
+      return {label:"Dikonfirmasi",letak:"Sudah dikonfirmasi admin · masuk antrean pembuatan di Kedai Wulan",warna:"#1d4ed8",bg:"#eff6ff"};
+    }
+    if(s.indexOf("proses")>=0||s.indexOf("process")>=0||s.indexOf("siap")>=0||s.indexOf("ready")>=0||s.indexOf("racik")>=0||s.indexOf("ambil")>=0||s.indexOf("pickup")>=0){
+      return {label:"Diproses",letak:"Sedang diracik / disiapkan di Kedai Wulan (Self-Pickup)",warna:"#b45309",bg:"#fffbeb"};
+    }
+    return {label:"Menunggu Konfirmasi",letak:"Pesanan sudah masuk ke admin · menunggu konfirmasi",warna:"#6b7280",bg:"#f9fafb"};
+  }
+  function gambarPesananAnda(list){
+    var box=$("myOrdersList");if(!box)return;
+    if(!list||!list.length){
+      box.innerHTML='<div class="sumrow">Belum ada pesanan yang tercatat di perangkat ini. Setelah kirim pesanan, statusnya akan muncul di sini.</div>';
+      return;
+    }
+    box.innerHTML=list.map(function(o){
+      var stInfo=formatStatusPelanggan(o.status);
+      var jadwal=(o.tanggal&&o.tanggal!=="-")?(o.tanggal+(o.jam?" · "+o.jam:"")):"Jadwal belum tercatat";
+      return '<div style="border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff">'+
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'+
+          '<strong style="font-size:13px">#'+o.nomor+'</strong>'+
+          '<span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;color:'+stInfo.warna+';background:'+stInfo.bg+'">'+stInfo.label+'</span>'+
+        '</div>'+
+        '<div style="font-size:12px;color:#374151;margin-top:4px"><b>Letak &amp; Status:</b> '+stInfo.letak+'</div>'+
+        '<div style="font-size:12px;color:#6b7280;margin-top:2px">Pickup: '+jadwal+' · Bayar: '+(o.metode||"-")+(o.total&&o.total!=="Rp 0"?' · '+o.total:'')+'</div>'+
+        (o.ringkas?'<div style="font-size:11.5px;color:#6b7280;margin-top:2px">Item: '+o.ringkas+'</div>':'')+
+        (o.catatan?'<div style="font-size:11.5px;color:#6b7280;margin-top:2px">Catatan: '+o.catatan+'</div>':'')+
+      '</div>';
+    }).join("");
+  }
+  function muatStatusPesananAnda(){
+    var lokal=bacaPesananLokal();
+    gambarPesananAnda(lokal);
+    if(!window.sb||!window.sb.from||!lokal.length)return;
+    var daftarNomor=lokal.map(function(x){return x.nomor}).filter(Boolean);
+    if(!daftarNomor.length)return;
+    window.sb.from("pesanan").select("nomor,status,catatan").in("nomor",daftarNomor).then(function(res){
+      if(res&&!res.error&&Array.isArray(res.data)&&res.data.length){
+        var mapStatus={};
+        res.data.forEach(function(row){if(row.nomor)mapStatus[String(row.nomor)]=row});
+        var berubah=false;
+        var baru=lokal.map(function(item){
+          var match=mapStatus[String(item.nomor)];
+          if(match&&match.status&&match.status!==item.status){
+            berubah=true;
+            return Object.assign({},item,{status:match.status,catatan:match.catatan||item.catatan});
+          }
+          return item;
+        });
+        if(berubah){simpanPesananLokal(baru);gambarPesananAnda(baru)}
+      }
+    }).catch(function(){});
+  }
+
   // Isi ringkasan dari keranjang bersama. Kalau keranjang belum pernah diisi, tampil contoh supaya halaman tidak kosong.
   function muat(){
     if(!$("items"))return;
@@ -109,6 +205,8 @@ init:function(){
   }
   $("ubah").onclick=function(){Cart.buka()};
   Cart.view=muat;muat();
+  muatStatusPesananAnda();
+  if($("refreshMyOrders"))$("refreshMyOrders").onclick=function(){muatStatusPesananAnda();toast("Status pesanan diperbarui")};
   $("fl").onchange=function(){$("flName").textContent=this.files[0]?this.files[0].name:"Upload Bukti Pembayaran"};
   function bad(id,msg,fields){$(id).textContent=msg;(fields||[]).forEach(function(f){$(f).classList.add("bad")})}
   $("send").onclick=function(){
@@ -127,7 +225,9 @@ init:function(){
     var t="Order Card · Kedai Wulan\n\nPemesan: "+nm+" ("+wa+")\nJenis: "+(custom?"Custom":"Menu")+"\nPickup: "+$("dt").value+" "+$("tm").value+"\nPembayaran: "+pay+(pay==="Cash"?" (bayar saat pickup)":" "+rp(tot))+($("fl").files[0]?" · bukti: "+$("fl").files[0].name:"")+"\nCatatan: "+($("nt").value||"-")+"\n\n";
     items.forEach(function(x){t+="• "+x.name+(x.detail?" — "+x.detail:"")+" · "+rp(x.price)+"\n"});
     var teks=t+"\nTotal: "+rp(tot);
+    var ringkasItem=items.map(function(x){return x.name}).join(", ");
     function tampilkan(nomor){
+      catatPesananBaru(nomor,ringkasItem);
       $("psum").textContent=(nomor?"Nomor pesanan: #"+nomor+"\n":"")+teks;
       $("psheet").querySelector("h3").textContent=nomor?"Pesanan Terkirim":"Order Card";
       $("psheet").classList.add("show");
