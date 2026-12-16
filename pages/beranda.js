@@ -5,6 +5,15 @@ html:`<div class="app">
   <p class="lead">Mochi lembut dan lukchup penuh warna, dibuat segar dalam batch kecil untuk setiap momenmu.</p>
   <a class="bbtn main" href="#/pesan">Pesan <span>➜</span></a>
   <a class="bbtn" href="#/racik">Racik sendiri</a>
+
+<div style="text-align:center;margin:9px 0 4px">
+    <a href="#/pengembang" style="display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:999px;background:#fff5f8;border:1px solid #f4bfd0;color:#b44b67;font-size:12px;font-weight:700;text-decoration:none;box-shadow:0 3px 10px rgba(230,81,117,.08)">
+      <span>✨</span>
+      <span>Tentang pengembang</span>
+      <span>›</span>
+    </a>
+  </div>
+
   <!-- BANNER OVERSLIDE -->
   <div class="os-wrap" id="osBanner">
     <style>
