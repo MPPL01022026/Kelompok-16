@@ -97,18 +97,18 @@ init:function(){
     muatStatusPesananAnda();
   }
   function formatStatusPelanggan(rawStatus){
-    var s=String(rawStatus||"menunggu").toLowerCase();
+    var s=String(rawStatus||"menunggu").toLowerCase().trim();
     if(s.indexOf("batal")>=0||s.indexOf("cancel")>=0||s.indexOf("tolak")>=0){
       return {label:"Dibatalkan",letak:"Pesanan dibatalkan · tidak dilanjutkan ke pickup",warna:"#b91c1c",bg:"#fef2f2"};
     }
     if(s.indexOf("selesai")>=0||s.indexOf("complet")>=0||s.indexOf("done")>=0){
-      return {label:"Selesai",letak:"Pesanan sudah selesai / diterima di titik pickup",warna:"#15803d",bg:"#f0fdf4"};
+      return {label:"Pesanan Selesai",letak:"Pesanan sudah selesai dan siap diambil di Kedai Wulan",warna:"#15803d",bg:"#f0fdf4"};
     }
-    if(s.indexOf("konfirm")>=0||s.indexOf("confirm")>=0||s.indexOf("terima")>=0||s.indexOf("accept")>=0){
+    if(s.indexOf("disiap")>=0||s.indexOf("dibuat")>=0||s.indexOf("buat")>=0||s.indexOf("proses")>=0||s.indexOf("process")>=0||s.indexOf("racik")>=0){
+      return {label:"Pesanan Sedang Dibuat",letak:"Pesanan sedang dibuat / disiapkan di Kedai Wulan (Self-Pickup)",warna:"#b45309",bg:"#fffbeb"};
+    }
+    if(s.indexOf("konfirm")>=0||s.indexOf("confirm")>=0||s.indexOf("terima")>=0||s.indexOf("accept")>=0||s.indexOf("siap")>=0||s.indexOf("ready")>=0||s.indexOf("ambil")>=0||s.indexOf("pickup")>=0){
       return {label:"Dikonfirmasi",letak:"Sudah dikonfirmasi admin · masuk antrean pembuatan di Kedai Wulan",warna:"#1d4ed8",bg:"#eff6ff"};
-    }
-    if(s.indexOf("proses")>=0||s.indexOf("process")>=0||s.indexOf("siap")>=0||s.indexOf("ready")>=0||s.indexOf("racik")>=0||s.indexOf("ambil")>=0||s.indexOf("pickup")>=0){
-      return {label:"Diproses",letak:"Sedang diracik / disiapkan di Kedai Wulan (Self-Pickup)",warna:"#b45309",bg:"#fffbeb"};
     }
     return {label:"Menunggu Konfirmasi",letak:"Pesanan sudah masuk ke admin · menunggu konfirmasi",warna:"#6b7280",bg:"#f9fafb"};
   }
