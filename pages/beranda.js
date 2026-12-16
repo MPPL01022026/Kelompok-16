@@ -1,5 +1,6 @@
 Pages.beranda={
 html:`<div class="app">
+  <style>.brate .heroimg{height:auto;min-height:170px}.brate .heroimg img{width:100%;height:auto;max-height:240px;object-fit:contain;border-radius:16px}</style>
   <div class="row"><div class="eyebrow">Handmade dessert · Kedai Wulan</div><a class="bln" id="bLog" href="#/masuk">Masuk</a></div>
   <h1 class="bh1">Kecil, manis,<br><i>bikin bahagia.</i></h1>
   <p class="lead">Mochi lembut dan lukchup penuh warna, dibuat segar dalam batch kecil untuk setiap momenmu.</p>
