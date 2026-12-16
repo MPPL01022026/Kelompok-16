@@ -12,27 +12,27 @@ html:`<div class="app rkp">
     .rk-btype-sub{font-size:10.5px;font-weight:600;color:#db2777}
 
     .rk-prev{position:relative}
-    .rk-snd{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:999px;border:1.5px solid #f9a8c4;background:#fff;color:#d6336c;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(214,51,108,.12);z-index:2}
-    .rk-snd:active{transform:scale(.92)}
-    .rk-view-sw{position:absolute;top:10px;left:10px;border-radius:999px;border:1.5px solid #f9a8c4;background:#fff;color:#d6336c;font-size:11px;font-weight:800;padding:5px 10px;cursor:pointer;box-shadow:0 2px 6px rgba(214,51,108,.12);z-index:2}
-    .rk-view-sw:active{transform:scale(.94)}
+    .rk-snd{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:999px;border:1px solid #f9a8d4;background:#fff5f8;color:#db2777;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+    .rk-snd:active{transform:scale(.94)}
+    .rk-view-sw{position:absolute;top:10px;left:10px;border-radius:999px;border:1px solid #f9a8d4;background:#fff5f8;color:#db2777;font-size:11px;font-weight:700;padding:5px 11px;cursor:pointer;z-index:2}
+    .rk-view-sw:active{transform:scale(.95)}
     .rk-stage-badge{display:inline-flex;align-items:center;gap:6px;background:#fff0f5;border:1.5px solid #f9a8c4;color:#d6336c;font-size:11.5px;font-weight:700;padding:4px 12px;border-radius:999px;margin-bottom:4px;margin-top:26px}
-    .rk-act-row{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:8px}
-    .rk-btn-prev{background:linear-gradient(135deg,#ff6b9d,#ff477e);color:#fff;border:none;border-radius:999px;padding:8px 16px;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(255,71,126,.3);transition:transform .15s ease,opacity .2s ease;display:inline-flex;align-items:center;gap:5px}
-    .rk-btn-prev:active{transform:scale(.95)}
-    .rk-btn-prev.pulse{animation:rkBtnPulse 1.4s infinite}
-    .rk-btn-bling{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#fff;border:none;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(245,158,11,.32);display:inline-flex;align-items:center;gap:5px}
-    .rk-btn-bling:active{transform:scale(.95)}
-    .rk-btn-open{background:#fff;color:#d6336c;border:1.5px solid #f9a8c4;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:700;cursor:pointer}
-    .rk-btn-open:active{transform:scale(.95)}
+    .rk-act-row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px}
+    .rk-btn-prev{background:linear-gradient(135deg,#ff75a0,#ff477e);color:#fff;border:none;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(255,71,126,.22);transition:transform .14s ease}
+    .rk-btn-prev:active{transform:scale(.96)}
+    .rk-btn-bling{background:#fff0f6;color:#db2777;border:1.5px solid #f472b6;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;transition:transform .14s ease}
+    .rk-btn-bling:active{transform:scale(.96)}
+    .rk-btn-open{background:#fff5f8;color:#be185d;border:1px solid #fbcfe8;border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:700;cursor:pointer}
+    .rk-btn-open:active{transform:scale(.96)}
 
     .rk-var-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff0f5;border:1.5px solid #fbcfe8;border-radius:14px;padding:8px 12px;margin-top:10px}
     .rk-var-lbl{font-size:12px;font-weight:700;color:#9d174d;text-align:left}
     .rk-var-lbl small{display:block;font-size:10.5px;font-weight:600;color:#db2777}
     .rk-var-ctrl{display:flex;align-items:center;gap:8px}
-    .rk-var-ctrl button{width:28px;height:28px;border-radius:999px;border:1.5px solid #f472b6;background:#fff;color:#d6336c;font-weight:800;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .rk-var-ctrl button{width:28px;height:28px;border-radius:999px;border:1.5px solid #f472b6;background:#fff;color:#db2777;font-weight:800;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .rk-var-ctrl button:active{transform:scale(.94)}
     .rk-var-ctrl b{min-width:18px;text-align:center;font-size:14px;color:#831843}
-    .rk-btn-put{width:100%;margin-top:8px;background:linear-gradient(135deg,#ec4899,#db2777);color:#fff;border:none;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(219,39,119,.25);display:flex;align-items:center;justify-content:center;gap:6px}
+    .rk-btn-put{width:100%;margin-top:8px;background:linear-gradient(135deg,#ff75a0,#ec4899);color:#fff;border:none;border-radius:12px;padding:10px 14px;font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(236,72,153,.22);display:flex;align-items:center;justify-content:center;gap:6px}
     .rk-btn-put:active{transform:scale(.98)}
     .rk-btn-put:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
 
@@ -45,17 +45,13 @@ html:`<div class="app rkp">
     .rk-item-txt{flex:1;color:#4b5563;line-height:1.3}
     .rk-item-txt b{color:#831843}
     .rk-item-act{display:flex;align-items:center;gap:4px}
-    .rk-item-act button{width:22px;height:22px;border-radius:6px;border:1px solid #f9a8c4;background:#fff5f8;color:#d6336c;font-weight:800;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .rk-item-act button{width:22px;height:22px;border-radius:7px;border:1px solid #f9a8c4;background:#fff5f8;color:#db2777;font-weight:800;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 
     .rk-g-row{display:flex;align-items:center;justify-content:space-between}
     .rk-step-pill{font-size:11px;font-weight:700;color:#d6336c;background:#fff0f5;border:1px solid #fbcfe8;padding:2px 9px;border-radius:999px}
-    .rk-step-pill.next{background:#ff477e;color:#fff;border-color:#ff477e;animation:rkBtnPulse 1.4s infinite}
+    .rk-step-pill.next{background:#ff75a0;color:#fff;border-color:#ff75a0}
     .rk-grid.rk-dim{opacity:.62}
 
-    @keyframes rkBtnPulse{
-      0%,100%{transform:scale(1)}
-      50%{transform:scale(1.04)}
-    }
     @keyframes rkDropSkin{
       0%{opacity:0;transform:translateY(-105px) scale(.82,1.15)}
       58%{opacity:1;transform:translateY(6px) scale(1.07,.9)}
@@ -166,7 +162,7 @@ html:`<div class="app rkp">
 
   <div class="eyebrow">Custom Mochi Builder</div>
   <h1 class="rk-t">Kustomisasi Mochi</h1>
-  <div class="po">🕒 Pre-Order (PO) wajib minimal H-2 · DP 50%</div>
+  <div class="po">🕒 Pre-Order (PO) wajib minimal H-2</div>
   <div class="rk-box-notice">
     <span>📦</span>
     <div><b>Khusus Pemesanan per Box (Minimal Box Isi 6):</b><br>Racik varian mochi pilihanmu satu per satu (bisa beberapa pcs per varian) hingga slot box penuh, lalu lihat susunan mochi di dalam box!</div>
@@ -240,7 +236,6 @@ init:function(){
     {id:"gift12",name:"Gift Box 12",cap:12,extra:7000,ic:"🎀",sub:"12 pcs · +Rp 7.000"}
   ];
 
-  // boxItems menyimpan daftar varian: [{k, c, b, t, qty}, ...]
   var st={
     boxIdx:0,
     boxItems:[],
@@ -264,7 +259,6 @@ init:function(){
     return Math.max(0,curBox().cap-totalInBox());
   }
 
-  // Synthesizer efek suara lucu (Web Audio API tanpa file eksternal)
   var actx=null;
   function sfx(type){
     if(st.muted)return;
@@ -436,7 +430,6 @@ init:function(){
     return starSvg+banner;
   }
 
-  // Visualisasi Box Terbuka (Box Isi 6, Box Isi 12, Gift Box 6, dan Gift Box 12)
   function renderBoxSvg(isBling){
     var bx=curBox();
     var is12=(bx.cap===12);
@@ -556,16 +549,16 @@ init:function(){
 
   function updateHints(){
     var hk=$("rkHintKulit"),hc=$("rkHintCream"),hb=$("rkHintBuah"),ht=$("rkHintToping");
-    hk.textContent=st.step===1?"Langkah 1 · Pilih kulit":"✓ Dipilih";
+    hk.textContent=st.step===1?"Langkah 1":"✓ Dipilih";
     hk.className=st.step===1?"rk-step-pill next":"rk-step-pill";
 
-    hc.textContent=st.step===1?"Langkah 2 · Klik cream":(st.step>=2?"✓ Dipilih":"");
+    hc.textContent=st.step===1?"Langkah 2":(st.step>=2?"✓ Dipilih":"");
     hc.className=st.step===1?"rk-step-pill next":"rk-step-pill";
 
-    hb.textContent=st.step===2?"Langkah 3 · Klik buah":(st.step>=3?"✓ Dipilih":"Menunggu cream");
+    hb.textContent=st.step===2?"Langkah 3":(st.step>=3?"✓ Dipilih":"Menunggu cream");
     hb.className=st.step===2?"rk-step-pill next":"rk-step-pill";
 
-    ht.textContent=st.wrapped?"Langkah 4 · Pilih toping akhir":(st.step>=3?"Bungkus dulu ya":"Menunggu bungkus");
+    ht.textContent=st.wrapped?"Langkah 4":(st.step>=3?"Bungkus dulu ya":"Menunggu bungkus");
     ht.className=st.wrapped?"rk-step-pill next":"rk-step-pill";
     $("rkToping").className=st.wrapped?"rk-grid":"rk-grid rk-dim";
   }
@@ -575,32 +568,27 @@ init:function(){
     var bx=curBox(),tot=totalInBox(),rem=remSlots();
     var isBling=(st.anim==="bling");
 
-    $("rkViewSw").textContent=st.viewMode==="box"?"🍡 Racik Satuan":"📦 Lihat Isi Box ("+tot+"/"+bx.cap+")";
+    $("rkViewSw").textContent=st.viewMode==="box"?"🍡 Racik":"📦 Isi Box ("+tot+"/"+bx.cap+")";
 
     if(st.viewMode==="box"){
       renderBoxSvg(isBling);
       st.anim="";
-      $("rkStage").textContent="📦 Visualisasi "+bx.name+" ("+tot+"/"+bx.cap+" mochi)";
+      $("rkStage").textContent="📦 "+bx.name+" ("+tot+"/"+bx.cap+")";
       $("rkCap").textContent=rem===0
-        ?"Semua "+bx.cap+" slot "+bx.name+" sudah terisi penuh! Siap masuk keranjang."
-        :"Terisi "+tot+" dari "+bx.cap+" mochi · Masih kurang "+rem+" mochi lagi.";
+        ?"Slot "+bx.name+" sudah penuh, siap ditambahkan ke keranjang."
+        :"Terisi "+tot+" dari "+bx.cap+" mochi (sisa "+rem+" slot).";
       $("rkAct").innerHTML=rem===0
-        ?'<button type="button" class="rk-btn-bling" id="rkBlingBtn">🌟 Cring Bling!</button><button type="button" class="rk-btn-open" id="rkEditMoreBtn">✏️ Edit / Ganti Isi</button>'
-        :'<button type="button" class="rk-btn-prev pulse" id="rkBackBuildBtn">🍡 Lanjut Racik Mochi #'+(tot+1)+'</button>';
+        ?'<button type="button" class="rk-btn-bling" id="rkBlingBtn">✨ Sparkle</button><button type="button" class="rk-btn-open" id="rkEditMoreBtn">Racik Lagi</button>'
+        :'<button type="button" class="rk-btn-prev" id="rkBackBuildBtn">🍡 Racik Mochi #'+(tot+1)+'</button>';
       $("rkSlBox").style.display="none";
       $("rkAddVariantBox").style.display="none";
 
       if($("rkBlingBtn")){
         $("rkBlingBtn").onclick=function(){triggerBling()};
       }
-      if($("rkEditMoreBtn")){
-        $("rkEditMoreBtn").onclick=function(){
-          st.viewMode="single";st.step=1;st.wrapped=false;st.v=0;st.anim="skin";
-          sfx("skin");tampil();
-        };
-      }
-      if($("rkBackBuildBtn")){
-        $("rkBackBuildBtn").onclick=function(){
+      if($("rkEditMoreBtn")||$("rkBackBuildBtn")){
+        var targetBtn=$("rkEditMoreBtn")||$("rkBackBuildBtn");
+        targetBtn.onclick=function(){
           st.viewMode="single";st.step=1;st.wrapped=false;st.v=0;st.anim="skin";
           sfx("skin");tampil();
         };
@@ -662,24 +650,22 @@ init:function(){
 
     if(!st.wrapped){
       if(st.step===1){
-        $("rkStage").textContent="🥣 "+slotLabel+" · Tahap 1/4: Kulit";
-        $("rkCap").textContent="Kulit "+nama(sk[0])+" terpasang · Lanjut pilih Cream";
-        $("rkAct").innerHTML='<button type="button" class="rk-btn-open" id="rkNextCream">Lanjut: Tambah Cream ➜</button>';
-        $("rkNextCream").onclick=function(){st.step=2;st.anim="cream";sfx("cream");tampil()};
+        $("rkStage").textContent="🥣 "+slotLabel+" · 1/4 Kulit";
+        $("rkCap").textContent="Kulit "+nama(sk[0])+" · Klik Cream di bawah untuk lanjut";
+        $("rkAct").innerHTML="";
       }else if(st.step===2){
-        $("rkStage").textContent="🍦 "+slotLabel+" · Tahap 2/4: Cream";
-        $("rkCap").textContent="Kulit "+nama(sk[0])+" + cream "+nama(cr[0])+" · Lanjut pilih Buah";
-        $("rkAct").innerHTML='<button type="button" class="rk-btn-open" id="rkNextFruit">Lanjut: Tambah Buah ➜</button>';
-        $("rkNextFruit").onclick=function(){st.step=3;st.anim="fruit";sfx("fruit");tampil()};
+        $("rkStage").textContent="🍦 "+slotLabel+" · 2/4 Cream";
+        $("rkCap").textContent="Kulit "+nama(sk[0])+" + cream "+nama(cr[0])+" · Klik Buah di bawah";
+        $("rkAct").innerHTML="";
       }else{
-        $("rkStage").textContent="🍓 "+slotLabel+" · Tahap 3/4: Siap Dibungkus";
+        $("rkStage").textContent="🍓 "+slotLabel+" · 3/4 Bungkus";
         $("rkCap").textContent="Isian: kulit "+nama(sk[0])+", cream "+nama(cr[0])+", "+teksBuah;
-        $("rkAct").innerHTML='<button type="button" class="rk-btn-prev pulse" id="rkWrapBtn">✨ Preview Bungkus Mochi</button>';
+        $("rkAct").innerHTML='<button type="button" class="rk-btn-prev" id="rkWrapBtn">✨ Bungkus Mochi</button>';
       }
     }else{
-      $("rkStage").textContent="🍡 "+slotLabel+" · Tahap 4/4: Toping Akhir";
+      $("rkStage").textContent="🍡 "+slotLabel+" · 4/4 Toping";
       $("rkCap").textContent="Varian ini: kulit "+nama(sk[0])+", cream "+nama(cr[0])+", "+teksBuah+", "+teksToping;
-      $("rkAct").innerHTML='<button type="button" class="rk-btn-bling" id="rkBlingBtn">🌟 Cring Bling!</button><button type="button" class="rk-btn-prev" id="rkWrapBtn">✨ Bungkus Ulang</button><button type="button" class="rk-btn-open" id="rkResetBtn">🔄 Ulangi</button>';
+      $("rkAct").innerHTML='<button type="button" class="rk-btn-bling" id="rkBlingBtn">✨ Sparkle</button><button type="button" class="rk-btn-open" id="rkResetBtn">Racik Ulang</button>';
     }
 
     $("rkSlBox").style.display=st.wrapped?"flex":"none";
@@ -695,7 +681,7 @@ init:function(){
       $("rkVQ").textContent=0;
       $("rkVarHint").textContent="Slot "+bx.name+" sudah penuh ("+bx.cap+"/"+bx.cap+")";
       $("rkPutBox").disabled=true;
-      $("rkPutBox").textContent="✅ Slot "+bx.name+" Sudah Penuh";
+      $("rkPutBox").textContent="✓ Slot "+bx.name+" Penuh";
     }
 
     updateHints();
