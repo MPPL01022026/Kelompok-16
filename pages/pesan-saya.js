@@ -23,8 +23,6 @@ function formatHargaAman(val){
 }
 
 function petaRowSupabase(r){
-  var items=Array.isArray(r.pesanan_item)?r.pesanan_item:[];
-  var ringkas=items.map(function(i){return (i.nama||"Item")+(Number(i.jumlah)>1?" ×"+i.jumlah:"")}).join(", ");
   return {
     nomor:r.nomor,
     status:r.status||"menunggu",
@@ -32,7 +30,7 @@ function petaRowSupabase(r){
     jam:r.jam_ambil||"",
     metode:r.metode_bayar==="Qris"?"QRIS":(r.metode_bayar||"-"),
     total:formatHargaAman(r.total),
-    ringkas:ringkas,
+    ringkas:r.ringkas||"",
     catatan:r.catatan||""
   };
 }
@@ -58,12 +56,14 @@ function sinkronSupabase(beriToast){
   if(typeof gambarBubble==="function")gambarBubble(lokal);
   if(!window.sb||!window.sb.from)return Promise.resolve();
 
+  var cols="nomor,status,catatan,total,tanggal_ambil,jam_ambil,metode_bayar,user_id";
   var nomorList=lokal.map(function(x){return x.nomor}).filter(Boolean);
   var queries=[];
+
   if(nomorList.length){
     queries.push(
       window.sb.from("pesanan")
-        .select("nomor,status,catatan,total,tanggal_ambil,jam_ambil,metode_bayar,user_id,pesanan_item")
+        .select(cols)
         .in("nomor",nomorList)
     );
   }
@@ -79,7 +79,7 @@ function sinkronSupabase(beriToast){
     if(uid){
       queries.push(
         window.sb.from("pesanan")
-          .select("nomor,status,catatan,total,tanggal_ambil,jam_ambil,metode_bayar,user_id,pesanan_item")
+          .select(cols)
           .eq("user_id",uid)
           .order("dibuat_pada",{ascending:false})
           .limit(25)
@@ -132,7 +132,7 @@ function sinkronSupabase(beriToast){
           tanggal:mapped.tanggal!=="-"?mapped.tanggal:item.tanggal,
           jam:mapped.jam||item.jam,
           metode:mapped.metode!=="-"?mapped.metode:item.metode,
-          ringkas:mapped.ringkas||item.ringkas,
+          ringkas:item.ringkas||mapped.ringkas||"",
           _labelStatus:lamaInfo.label!==baruInfo.label?baruInfo.label:item._labelStatus
         });
       });
