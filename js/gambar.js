@@ -29,13 +29,13 @@ window.Gambar=(function(){
   }
   function buat(nama,dir,emoji,pref){
     var k=kandidat(nama,dir);
-    return '<img class="pic" alt="" src="'+(pref||"")+k[0]+'" data-n="'+nama+'" data-d="'+dir+'" data-i="0" data-e="'+emoji+'" data-p="'+(pref||"")+'" onerror="Gambar.gagal(this)">';
+    return '<img class="pic" alt="" src="'+encodeURI((pref||"")+k[0])+'" data-n="'+nama+'" data-d="'+dir+'" data-i="0" data-e="'+emoji+'" data-p="'+(pref||"")+'" onerror="Gambar.gagal(this)">';
   }
   G.produk=function(id,emoji,pref){return buat(dasar(id),"images/produk/",emoji,pref)};
   G.umum=function(nama,emoji,pref){return buat(nama,"images/",emoji,pref)};
   G.gagal=function(img){
     var i=+img.getAttribute("data-i")+1,k=kandidat(img.getAttribute("data-n"),img.getAttribute("data-d"));
-    if(i<k.length){img.setAttribute("data-i",i);img.src=img.getAttribute("data-p")+k[i]}
+    if(i<k.length){img.setAttribute("data-i",i);img.src=encodeURI(img.getAttribute("data-p")+k[i])}
     else{var s=document.createElement("span");s.className="em";s.textContent=img.getAttribute("data-e");img.parentNode.replaceChild(s,img)}
   };
   return G;

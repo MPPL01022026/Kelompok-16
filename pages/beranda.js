@@ -2,9 +2,20 @@ Pages.beranda={
 html:`<div class="app">
   <div class="row"><div class="eyebrow">Handmade dessert · Kedai Wulan</div><a class="bln" id="bLog" href="#/masuk">Masuk</a></div>
   <h1 class="bh1">Kecil, manis,<br><i>bikin bahagia.</i></h1>
-  <p class="lead">Mochi lembut dan lukchup penuh warna, dibuat segar dalam batch kecil untuk setiap momenmu.</p>
+ <div style="margin:10px 0 14px;border-radius:18px;overflow:hidden;background:#fff5f8;border:1.5px solid #f7c6d4;box-shadow:0 6px 18px rgba(230,81,117,.1)">
+  <img src="ICON%20MOCHI%20N%20LUCKCHUP/owner%20kak%20wulan.gif" alt="Owner Kedai Wulan" style="width:100%;height:auto;display:block" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='https://raw.githubusercontent.com/MPPL01022026/Kelompok-16/main/ICON%20MOCHI%20N%20LUCKCHUP/owner%20kak%20wulan.gif'}">
+</div>
   <a class="bbtn main" href="#/pesan">Pesan <span>➜</span></a>
   <a class="bbtn" href="#/racik">Racik sendiri</a>
+
+<div style="text-align:center;margin:9px 0 4px">
+    <a href="#/pengembang" style="display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:999px;background:#fff5f8;border:1px solid #f4bfd0;color:#b44b67;font-size:12px;font-weight:700;text-decoration:none;box-shadow:0 3px 10px rgba(230,81,117,.08)">
+      <span>✨</span>
+      <span>Tentang pengembang</span>
+      <span>›</span>
+    </a>
+  </div>
+
   <!-- BANNER OVERSLIDE -->
   <div class="os-wrap" id="osBanner">
     <style>

@@ -50,7 +50,6 @@ html:`<div class="app">
     <div class="tg-brand"><span class="tg-lw">LW</span><div><b id="tgBrand"></b><span>Kedai Wulan</span></div></div>
     <p>Mochi lembut & lukchup penuh warna,<br>dibuat dengan hati di Kedai Wulan.</p>
     <div class="tg-links"><a href="#/beranda">Beranda</a><a href="#/pesan">Pesan</a><a href="#/racik">Racik</a><a href="#/tentang">Tentang</a></div>
-    <a class="tg-dev" href="#/pengembang">Tentang pengembang ›</a>
   </footer>
 </div>`,
 init:function(){
