@@ -21,6 +21,15 @@
   sb.auth.onAuthStateChange(function(ev,s){sesi=s;if(!s)admin=false});
   function wa(n){var d=String(n||"").replace(/\D/g,"");return d.indexOf("0")===0?"62"+d.slice(1):d}
 
+  function ekstrakMetaCatatan(raw){
+    var teks=String(raw||"");
+    var m=teks.match(/\[Rincian:\s*([\s\S]*?)\s*\|\s*Total:\s*(\d+)\s*\]/);
+    if(!m)return{catatan:teks.trim(),rincian:[],totalTag:0};
+    var bersih=teks.replace(m[0],"").trim();
+    var daftar=m[1].split("|").map(function(s){return s.trim()}).filter(Boolean);
+    return{catatan:bersih,rincian:daftar,totalTag:Number(m[2])||0};
+  }
+
   function parseTanggalAman(val,fallback){
     if(!val)return fallback||new Date();
     if(val instanceof Date)return isNaN(val.getTime())?(fallback||new Date()):val;
@@ -36,8 +45,10 @@
   function nominalPesanan(o,hargaProdukMap){
     var tot=Number(o.total||o.total_harga||0);
     if(tot>0)return tot;
-    var bayar=Number(o.bayar_sekarang||o.nominal||0);
+    var bayar=Number(o.bayar_sekarang||o.nominal||o.jumlah_bayar||0);
     if(bayar>0)return bayar;
+    var meta=ekstrakMetaCatatan(o.catatan);
+    if(meta.totalTag>0)return meta.totalTag;
     var it=o.pesanan_item||[];
     var sum=0;
     it.forEach(function(i){
@@ -58,11 +69,15 @@
   function peta(o,hargaProdukMap){
     var it=o.pesanan_item||[],jml=0;
     it.forEach(function(i){jml+=Number(i.jumlah)||0});
+    var meta=ekstrakMetaCatatan(o.catatan);
     var flavors=it.map(function(i){
       var nm=(i.nama&&i.nama!=="Item Pesanan")?i.nama:(NAMA_PRODUK[i.produk_id]||i.varian||i.isi||i.nama||"Item Pesanan");
       var extra=(i.varian&&i.varian!==nm)?" ("+i.varian+")":((i.detail&&i.detail!==nm)?" ("+i.detail+")":"");
       return nm+extra+(i.jumlah>1?" ×"+i.jumlah:"");
     });
+    if(meta.rincian.length&&(!flavors.length||flavors.every(function(f){return f.indexOf("Item Pesanan")===0}))){
+      flavors=meta.rincian;
+    }
     var cash=o.metode_bayar==="Cash";
     var tot=nominalPesanan(o,hargaProdukMap||null);
     var bayarRaw=Number(o.bayar_sekarang||o.nominal||o.jumlah_bayar||0);
@@ -74,7 +89,7 @@
       date:o.tanggal_ambil,time:o.jam_ambil,pay:o.metode_bayar==="Qris"?"QRIS":o.metode_bayar,
       payStatus:o.status_bayar,status:o.status,total:tot,dpRequired:o.dp_wajib,po:o.po,
       tx:o.nomor,paidAt:waktuTf,dikirim:o.dibuat_pada,alasan:o.alasan,buktiPath:o.bukti_path,
-      catatan:o.catatan,bayar:bayar,sisa:cash?tot:Math.max(0,tot-bayar)};
+      catatan:meta.catatan,bayar:bayar,sisa:cash?tot:Math.max(0,tot-bayar)};
     if(o.dibuat_pada){c.deadline=new Date(o.dibuat_pada).getTime()+15*60000;
       if(waktuTf)c.selisih=Math.round((new Date(o.dibuat_pada)-new Date(waktuTf))/60000)}
     return c;
@@ -125,32 +140,44 @@
 
       rows.forEach(function(o){
         var st=String(o.status||"").toLowerCase();
-        var isBatal=st.indexOf("batal")>=0||o.status_bayar==="ditolak"||o.status_bayar==="kedaluwarsa";
+        var sbStatus=String(o.status_bayar||"").toLowerCase();
+        var isBatal=st.indexOf("batal")>=0||sbStatus==="ditolak"||sbStatus==="kedaluwarsa";
+        var isTerkonfirmasi=sbStatus==="terbayar"||sbStatus==="dp"||st==="selesai";
         var dt=parseTanggalAman(o.dibuat_pada||o.tanggal_ambil,sekarang);
 
-        var nil=isBatal?0:nominalPesanan(o,hargaProdukMap);
+        var nilTotal=isBatal?0:nominalPesanan(o,hargaProdukMap);
+        var nilMasuk=isTerkonfirmasi?(sbStatus==="dp"?(Number(o.bayar_sekarang)||Math.ceil(nilTotal/2)):nilTotal):0;
         var inIni=dt>=awalIni&&dt<akhirIni;
         var inLalu=dt>=awalLalu&&dt<awalIni;
 
         if(inIni&&!isBatal){
-          omzetIni+=nil;
           totalPesanan+=1;
-          var idxHari=dt.getDay()===0?6:dt.getDay()-1;
-          harianMap[idxHari]+=nil;
+          if(isTerkonfirmasi){
+            omzetIni+=nilMasuk;
+            var idxHari=dt.getDay()===0?6:dt.getDay()-1;
+            harianMap[idxHari]+=nilMasuk;
+          }
 
           var selisihJam=(sekarang.getTime()-dt.getTime())/3600000;
           if(selisihJam<=24)pesananBaru+=1;
 
-          var it=o.pesanan_item||[];
-          it.forEach(function(i){
-            var key=(i.nama&&i.nama!=="Item Pesanan")?i.nama:(NAMA_PRODUK[i.produk_id]||i.nama||"Item Pesanan");
-            produkMap[key]=(produkMap[key]||0)+(Number(i.jumlah)||1);
-          });
-        }else if(inLalu&&!isBatal){
-          omzetLalu+=nil;
+          var meta=ekstrakMetaCatatan(o.catatan);
+          if(meta.rincian.length){
+            meta.rincian.forEach(function(nmR){
+              produkMap[nmR]=(produkMap[nmR]||0)+1;
+            });
+          }else{
+            var it=o.pesanan_item||[];
+            it.forEach(function(i){
+              var key=(i.nama&&i.nama!=="Item Pesanan")?i.nama:(NAMA_PRODUK[i.produk_id]||i.nama||"Item Pesanan");
+              produkMap[key]=(produkMap[key]||0)+(Number(i.jumlah)||1);
+            });
+          }
+        }else if(inLalu&&!isBatal&&isTerkonfirmasi){
+          omzetLalu+=nilMasuk;
         }
 
-        if(st==="menunggu"||o.status_bayar==="verifikasi")pending+=1;
+        if(st==="menunggu"||sbStatus==="verifikasi")pending+=1;
       });
 
       var terlaris=null;
@@ -205,9 +232,19 @@
       });
     },
     ubahStatus:function(id,s){return sb.from("pesanan").update({status:s}).eq("id",id).then(cek).then(function(){return true})},
-    konfirmasiBayar:function(id){
-      return sb.from("pesanan").select("dp_wajib").eq("id",id).single().then(cek).then(function(o){
-        return sb.from("pesanan").update({status_bayar:o.dp_wajib?"dp":"terbayar"}).eq("id",id).then(cek)}).then(function(){return true});
+    konfirmasiBayar:function(id,nominalManual){
+      return Promise.all([
+        sb.from("pesanan").select("*, pesanan_item(*)").eq("id",id).single().then(cek),
+        ambilHargaProduk()
+      ]).then(function(res){
+        var o=res[0],hargaMap=res[1]||{};
+        var tot=Number(nominalManual)>0?Number(nominalManual):nominalPesanan(o,hargaMap);
+        var stBaru=o.dp_wajib?"dp":"terbayar";
+        var bayarBaru=o.dp_wajib?Math.ceil(tot/2):tot;
+        var upd={status_bayar:stBaru};
+        if(tot>0){upd.total=tot;upd.bayar_sekarang=bayarBaru;}
+        return sb.from("pesanan").update(upd).eq("id",id).then(cek);
+      }).then(function(){return true});
     },
     tolakBukti:function(id,aksi,alasan){
       var u={status_bayar:"ditolak"};

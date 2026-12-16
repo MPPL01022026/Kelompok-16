@@ -171,7 +171,7 @@ init:function(){
     var t="Order Card · Kedai Wulan\n\nPemesan: "+nm+" ("+wa+")\nJenis: "+(custom?"Custom":"Menu")+"\nPickup: "+$("dt").value+" "+$("tm").value+"\nPembayaran: "+pay+(pay==="Cash"?" (bayar saat pickup)":" "+rp(tot))+($("fl").files[0]?" · bukti: "+$("fl").files[0].name:"")+"\nCatatan: "+($("nt").value||"-")+"\n\n";
     items.forEach(function(x){t+="• "+x.name+(x.detail?" — "+x.detail:"")+" · "+rp(x.price)+"\n"});
     var teks=t+"\nTotal: "+rp(tot);
-    var ringkasItem=items.map(function(x){return x.name}).join(", ");
+    var ringkasItem=items.map(function(x){return x.name+(x.detail?" ("+x.detail+")":"")}).join(", ");
     function tampilkan(nomor){
       catatPesananBaru(nomor,ringkasItem);
       $("psum").textContent=(nomor?"Nomor pesanan: #"+nomor+"\n":"")+teks;
@@ -182,9 +182,16 @@ init:function(){
     var btn=$("send"),lama=btn.firstChild.nodeValue,butuhBukti=pay==="Qris";
     btn.disabled=true;btn.firstChild.nodeValue="Mengirim… ";
     (butuhBukti?Pesanan.unggah($("fl").files[0]):Promise.resolve(null)).then(function(path){
-      return Pesanan.kirim({nama:nm,whatsapp:wa,tanggal:$("dt").value,jam:$("tm").value,catatan:$("nt").value,acara:false,metode:pay,
-        bukti_path:path,waktu_transfer:null,
-        items:items.map(function(x){return(x.id&&x.src==="menu")?{produk_id:x.id,jumlah:x.qty}:{custom:true,nama:(x.id?Cart.info[x.id].name:x.name),detail:x.detail||"",jumlah:x.qty||1}})});
+      return Pesanan.kirim({nama:nm,whatsapp:wa,tanggal:$("dt").value,jam:$("tm").value,catatan:($("nt").value||"").trim(),acara:false,metode:pay,
+        total:tot,total_harga:tot,bayar_sekarang:pay==="Cash"?0:tot,
+        bukti_path:path,waktu_transfer:butuhBukti?new Date().toISOString():null,
+        items:items.map(function(x){
+          var nmItem=(x.id&&Cart.info&&Cart.info[x.id]&&Cart.info[x.id].name)?Cart.info[x.id].name:x.name;
+          var qty=Number(x.qty)||1,sub=Number(x.price)||0,hrg=qty>0?Math.round(sub/qty):sub;
+          return(x.id&&x.src==="menu")
+            ?{produk_id:x.id,nama:nmItem,name:nmItem,jumlah:qty,harga:hrg,subtotal:sub}
+            :{custom:true,nama:nmItem,name:nmItem,detail:x.detail||"",jumlah:qty,harga:hrg,subtotal:sub};
+        })});
     }).then(function(r){
       Cart.menu={};Cart.info={};Cart.items=[];Cart.touched=true;Cart.notif();
       tampilkan(r.nomor);

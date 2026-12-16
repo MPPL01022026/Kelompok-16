@@ -23,6 +23,7 @@ html:`<header class="ad-head">
     <p class="bk-up">Gambar bukti pembayaran terunggah</p>
   </div>
   <div class="bk-two"><div><small>Nominal</small><b id="bkNom"></b></div><div><small>Waktu transfer</small><b id="bkWkt"></b></div></div>
+  <div id="bkNomManualWrap" style="display:none;margin:8px 0"><input id="bkNomManual" type="number" min="0" step="1000" placeholder="Isi nominal sesuai bukti transfer (contoh: 25000)" style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid #f9a8d4;font-size:13px"></div>
   <div class="bk-sel" id="bkSel"></div>
   <div class="bk-res" id="bkRes"><b id="bkRt"></b><span id="bkRs"></span>
     <div class="bk-act" id="bkAct"><button id="bkOk" class="bk-okb">✓ Konfirmasi Pembayaran</button><button id="bkNo" class="bk-no">Tolak</button></div>
@@ -32,11 +33,19 @@ html:`<header class="ad-head">
 </div></div>`,
 init:function(){
   function $(i){return document.getElementById(i)}
-  function esc(s){return String(s).replace(/[&<>\x22]/g,function(c){return{"&":"\x26amp;","<":"\x26lt;",">":"\x26gt;",'\x22':"\x26quot;"}[c]})}
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/'/g,"&#39;").replace(/\x22/g,"&quot;")}
   function rp(n){return "Rp "+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,".")}
   var M=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"],t=new Date(),f="semua",cur=null,armed=null,armedDone=null;
   $("kpDate").textContent="Hari ini, "+t.getDate()+" "+M[t.getMonth()]+" "+t.getFullYear();
-  var DOT={Strawberry:"#ff7f9c",Matcha:"#4fad1c",Choco:"#6b3b3b"};
+  function warnaDot(x){
+    var s=String(x||"").toLowerCase();
+    if(s.indexOf("straw")>=0||s.indexOf("berry")>=0||s.indexOf("leci")>=0)return "#ff7f9c";
+    if(s.indexOf("matcha")>=0||s.indexOf("alpukat")>=0)return "#4fad1c";
+    if(s.indexOf("choco")>=0||s.indexOf("oreo")>=0||s.indexOf("dubai")>=0)return "#6b3b3b";
+    if(s.indexOf("mango")>=0||s.indexOf("mangga")>=0||s.indexOf("pisang")>=0||s.indexOf("jagung")>=0)return "#f59e0b";
+    if(s.indexOf("velvet")>=0||s.indexOf("peach")>=0||s.indexOf("cabai")>=0)return "#f43f5e";
+    return "#ec4899";
+  }
   var ST={menunggu:["Konfirmasi Pesanan","kp-s0"],diproses:["Sedang Disiapkan","kp-s1"],selesai:["Pesanan Selesai","kp-s2"],batal:["Dibatalkan","kp-s3"]};
   var PAY={tunai:["Bayar di tempat","kp-p1"],verifikasi:["Menunggu verifikasi","kp-p1"],ditolak:["Bukti ditolak","kp-p2"],dp:["DP terbayar","kp-p0"],terbayar:["Lunas","kp-p0"],kedaluwarsa:["Kedaluwarsa","kp-p2"]};
   function ini(n){return n.split(/\s+/).map(function(w){return w[0]}).join("").slice(0,2).toUpperCase()}
@@ -51,7 +60,7 @@ init:function(){
       var waBtn=o.wa?'<a class="kp-wa" href="https://wa.me/'+esc(o.wa)+'" target="_blank" rel="noopener" aria-label="WhatsApp '+esc(o.name)+'" style="width:auto;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;text-decoration:none">📞 '+esc(o.wa)+'</a>':'<span class="kp-wa" style="width:auto;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;font-size:12px;opacity:.65">📞 Tanpa no. HP</span>';
       return '<div class="kp-card" data-id="'+o.id+'"><div class="kp-top"><div class="kp-av">'+esc(ini(o.name))+'</div>'+waBtn+'<span class="kp-pay '+p[1]+'">'+p[0]+'</span></div>'
       +'<div class="row kp-id"><span>Pesanan #'+esc(o.no)+' · '+esc(o.name)+(o.po?'<em class="kp-po">PO</em>':'')+'</span><b>'+o.box+' box</b></div>'
-      +'<div class="kp-chips">'+o.flavors.map(function(x){return '<span><i style="background:'+(DOT[x]||"#999")+'"></i>'+esc(x)+'</span>'}).join("")+'</div>'
+      +'<div class="kp-chips">'+o.flavors.map(function(x){return '<span><i style="background:'+warnaDot(x)+'"></i>'+esc(x)+'</span>'}).join("")+'</div>'
       +(o.catatan?'<div class="kp-pick">📝 '+esc(o.catatan)+'</div>':'')
       +'<div class="kp-pick">🕒 Pickup '+tgl(o.date)+' · '+esc(o.time)+'</div>'
       +(o.payStatus==="verifikasi"&&o.deadline?'<div class="kp-sla" data-d="'+o.deadline+'"></div>':'')
@@ -76,6 +85,8 @@ init:function(){
     var st=o.payStatus,nama=o.pay.charAt(0)+o.pay.slice(1).toLowerCase(),jmlBayar=Number(o.bayar||o.total||0),nominal=rp(jmlBayar)+(o.dpRequired?" (DP 50%)":"");
     $("bkT").textContent="Bukti "+nama;$("bkS").textContent="Pesanan #"+o.no+" • "+o.name;
     $("bkM").textContent=o.pay+" Payment";$("bkTot").textContent=rp(jmlBayar);$("bkNom").textContent=nominal;
+    $("bkNomManual").value="";
+    $("bkNomManualWrap").style.display=(st==="verifikasi"&&jmlBayar<=0)?"block":"none";
     $("bkMer").textContent=SHOP.name;$("bkMet").textContent=o.pay;$("bkTx").textContent=o.tx||"-";$("bkBar").textContent="*"+(o.tx||"")+"*";
     $("bkWkt").textContent=o.paidAt?wkt(o.paidAt):"-";
     if(o.selisih!=null){var oke=o.selisih<=30&&o.selisih>=0;$("bkSel").textContent="Transfer "+o.selisih+" menit sebelum pesanan dikirim "+(oke?"✓ (batas 30 menit)":"✗ melewati batas 30 menit");$("bkSel").className="bk-sel "+(oke?"ok":"bad")}else{$("bkSel").textContent="";$("bkSel").className="bk-sel"}
@@ -110,7 +121,10 @@ init:function(){
   };
   $("kpX").onclick=tutup;$("bkBack").onclick=tutup;
   $("kpSheet").onclick=function(e){if(e.target===this)tutup()};
-  $("bkOk").onclick=function(){Api.konfirmasiBayar(cur.id).then(function(){tutup();toast("Pembayaran dikonfirmasi");load()}).catch(gagal)};
+  $("bkOk").onclick=function(){
+    var nomManual=Number($("bkNomManual").value||0);
+    Api.konfirmasiBayar(cur.id,nomManual).then(function(){tutup();toast("Pembayaran dikonfirmasi & masuk omzet");load()}).catch(gagal);
+  };
   $("bkNo").onclick=function(){$("bkAct").style.display="none";$("bkTl").style.display="block"};
   $("bkKembali").onclick=function(){$("bkTl").style.display="none";$("bkAct").style.display="flex"};
   $("bkUlang").onclick=function(){var o=cur,al=$("bkAl").value.trim();wa(o,"Halo "+o.name+", bukti pembayaran pesanan #"+o.no+" belum sesuai"+(al?" ("+al+")":"")+". Mohon kirim ulang bukti pembayaran ya. Terima kasih.");Api.tolakBukti(o.id,"ulang",al).then(function(){tutup();toast("Bukti ditolak, pelanggan diminta upload ulang");load()}).catch(gagal)};

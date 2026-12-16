@@ -3,7 +3,7 @@ html:`<div class="app">
   <div class="row"><div class="eyebrow">Handmade dessert · Kedai Wulan</div><a class="bln" id="bLog" href="#/masuk">Masuk</a></div>
   <h1 class="bh1">Kecil, manis,<br><i>bikin bahagia.</i></h1>
  <div style="margin:10px 0 14px;border-radius:18px;overflow:hidden;background:#fff5f8;border:1.5px solid #f7c6d4;box-shadow:0 6px 18px rgba(230,81,117,.1)">
-    <img src="ICON MOCHI N LUCKCHUP/owner-wulan.gif" alt="Owner Kedai Wulan" style="width:100%;height:auto;display:block" onerror="this.onerror=null;this.src='ICON MOCHI N LUCKCHUP/owner%20kak%20wulan.gif'">
+    img src="ICON MOCHI N LUCKCHUP/owner-wulan.gif" alt="Owner Kedai Wulan" style="width:100%;height:auto;display:block"
   </div>
   <a class="bbtn main" href="#/pesan">Pesan <span>➜</span></a>
   <a class="bbtn" href="#/racik">Racik sendiri</a>
