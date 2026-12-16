@@ -34,7 +34,7 @@ html:`<header class="ad-head">
 init:function(){
   function $(i){return document.getElementById(i)}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/'/g,"&#39;").replace(/\x22/g,"&quot;")}
-  function rp(n){return "Rp "+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,".")}
+  function rp(n){return "Rp "+Number(n||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,".")}
   var M=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"],t=new Date(),f="semua",cur=null,armed=null,armedDone=null;
   $("kpDate").textContent="Hari ini, "+t.getDate()+" "+M[t.getMonth()]+" "+t.getFullYear();
   function warnaDot(x){
@@ -57,16 +57,18 @@ init:function(){
   function load(){Api.pesanan(f).then(function(L){
     if(!L.length){$("kpList").innerHTML='<div class="kp-empty">🍡<b>Belum ada pesanan</b><span>Pesanan dari pelanggan akan muncul di sini.</span></div>';return}
     $("kpList").innerHTML=L.map(function(o){var s=ST[o.status],p=PAY[o.payStatus],cash=o.pay==="Cash",aktif=o.status==="menunggu"||o.status==="diproses";
+      var chips=(o.flavors&&o.flavors.length)?o.flavors:(o.catatan?[o.catatan]:["Item Pesanan"]);
+      var totalTampil=Number(o.total||o.bayar||0);
       var waBtn=o.wa?'<a class="kp-wa" href="https://wa.me/'+esc(o.wa)+'" target="_blank" rel="noopener" aria-label="WhatsApp '+esc(o.name)+'" style="width:auto;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;text-decoration:none">📞 '+esc(o.wa)+'</a>':'<span class="kp-wa" style="width:auto;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;font-size:12px;opacity:.65">📞 Tanpa no. HP</span>';
       return '<div class="kp-card" data-id="'+o.id+'"><div class="kp-top"><div class="kp-av">'+esc(ini(o.name))+'</div>'+waBtn+'<span class="kp-pay '+p[1]+'">'+p[0]+'</span></div>'
       +'<div class="row kp-id"><span>Pesanan #'+esc(o.no)+' · '+esc(o.name)+(o.po?'<em class="kp-po">PO</em>':'')+'</span><b>'+o.box+' box</b></div>'
-      +'<div class="kp-chips">'+o.flavors.map(function(x){return '<span><i style="background:'+warnaDot(x)+'"></i>'+esc(x)+'</span>'}).join("")+'</div>'
+      +'<div class="kp-chips">'+chips.map(function(x){return '<span><i style="background:'+warnaDot(x)+'"></i>'+esc(x)+'</span>'}).join("")+'</div>'
       +(o.catatan?'<div class="kp-pick">📝 '+esc(o.catatan)+'</div>':'')
       +'<div class="kp-pick">🕒 Pickup '+tgl(o.date)+' · '+esc(o.time)+'</div>'
       +(o.payStatus==="verifikasi"&&o.deadline?'<div class="kp-sla" data-d="'+o.deadline+'"></div>':'')
       +(o.dpRequired?'<div class="kp-pick">💳 DP 50% '+rp(o.bayar)+' · sisa '+rp(o.sisa)+' saat pickup</div>':'')
-      +(cash?'<div class="kp-pick">💵 Bayar tunai saat pickup · '+rp(o.total)+'</div>'
-        :'<button class="kp-proofbtn" data-a="bukti"><em>QR</em>Lihat Bukti '+esc(o.pay)+'<span>›</span></button>')
+      +(cash?'<div class="kp-pick">💵 Bayar tunai saat pickup · '+rp(totalTampil)+'</div>'
+        :'<button class="kp-proofbtn" data-a="bukti"><em>QR</em>Lihat Bukti '+esc(o.pay)+' · '+rp(totalTampil)+'<span>›</span></button>')
       +'<button class="kp-st '+s[1]+'" data-a="next"'+(o.status==="selesai"||o.status==="batal"?" disabled":"")+'>'+s[0]+(aktif?" <span>➜</span>":"")+'</button>'
       +(aktif?'<button class="kp-cancel" data-a="batal">Batalkan pesanan</button>':"")
       +(o.status==="batal"&&o.alasan?'<div class="kp-why">Dibatalkan: '+esc(o.alasan)+'</div>':"")+'</div>'}).join("");
