@@ -133,6 +133,17 @@ html:`<div class="app">
   <div class="seg"><button id="tMochi" class="on">Mochi</button><button id="tLuk">Lukchup</button></div>
   <div id="menu"></div>
   <div class="cartbar" id="cartbar" hidden><span id="cinfo"></span><button id="cbtn">Lihat keranjang ➜</button></div>
+
+  <div class="sheet" id="ulasanSheet">
+    <div class="box">
+      <div class="row" style="margin-bottom:10px">
+        <h3 style="margin:0">Ulasan Pelanggan</h3>
+        <span id="ulasanModalCount" style="font-size:11px;color:var(--muted)"></span>
+      </div>
+      <div id="ulasanModalList" style="max-height:55vh;overflow-y:auto;text-align:left"></div>
+      <button class="alt" id="ulasanClose" type="button" style="margin-top:10px">Tutup</button>
+    </div>
+  </div>
 </div>`,
 init:function(){
   (function initBgMusic(){
@@ -301,7 +312,11 @@ init:function(){
   (function initDaftarUlasan(){
     var listEl=$("ulasanList");
     var countEl=$("ulasanCount");
-    if(!listEl||!countEl)return;
+    var modalList=$("ulasanModalList");
+    var modalCount=$("ulasanModalCount");
+    var sheet=$("ulasanSheet");
+    var closeBtn=$("ulasanClose");
+    var trigger=$("rrS");
 
     function esc(s){
       return String(s||"").replace(/[&<>"']/g,function(c){
@@ -309,46 +324,65 @@ init:function(){
       });
     }
 
-    function renderUlasan(rows){
+    function buatHTMLUlasan(rows){
       var arr=Array.isArray(rows)?rows:[];
-      countEl.textContent=arr.length?arr.length+" ulasan":"0 ulasan";
       if(!arr.length){
-        listEl.innerHTML='<p style="margin:0;font-size:11px;color:var(--muted)">Belum ada ulasan yang tampil.</p>';
-        return;
+        return '<p style="margin:0;font-size:12px;color:var(--muted)">Belum ada komentar ulasan.</p>';
       }
-      listEl.innerHTML=arr.map(function(r){
+      return arr.map(function(r){
         var skor=Math.max(0,Math.min(5,Number(r.bintang||r.rating||0)));
-        var produk=r.untuk||r.produk||r.target||"";
-        var komentar=r.komentar||r.ulasan||"";
+        var produk=r.untuk||r.produk||r.target||"Kedai Wulan";
+        var komentar=r.komentar||r.ulasan||"(Tanpa komentar)";
         return (
-          '<div style="padding:8px 10px;border-radius:12px;background:var(--bg);margin-bottom:8px">'+
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px">'+
+          '<div style="padding:10px 12px;border-radius:12px;background:#fff5f8;border:1px solid #f7c6d4;margin-bottom:8px">'+
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px">'+
               '<b style="color:#e0b100">'+"★".repeat(skor)+"☆".repeat(5-skor)+'</b>'+
-              '<span style="font-size:10px;color:var(--muted)">'+esc(produk)+'</span>'+
+              '<span style="font-size:11px;color:#b44b67;font-weight:700">'+esc(produk)+'</span>'+
             '</div>'+
-            (komentar?'<p style="margin:4px 0 0;font-size:11px;color:var(--ink)">'+esc(komentar)+'</p>':'')+
+            '<p style="margin:5px 0 0;font-size:12px;color:#333;line-height:1.45">'+esc(komentar)+'</p>'+
           '</div>'
         );
       }).join("");
     }
 
-    if(!window.sb){
-      renderUlasan([]);
-      return;
+    function muatUlasan(){
+      if(!window.sb)return;
+      if(modalList)modalList.innerHTML='<p style="font-size:12px;color:var(--muted)">Memuat ulasan…</p>';
+      window.sb
+        .from("rating")
+        .select("*")
+        .limit(20)
+        .then(function(res){
+          if(res.error){
+            var errHtml='<p style="margin:0;font-size:11px;color:#d00">'+esc(res.error.message)+'</p>';
+            if(listEl)listEl.innerHTML=errHtml;
+            if(modalList)modalList.innerHTML=errHtml;
+            return;
+          }
+          var rows=res.data||[];
+          var html=buatHTMLUlasan(rows);
+          if(countEl)countEl.textContent=rows.length+" ulasan";
+          if(modalCount)modalCount.textContent=rows.length+" ulasan";
+          if(listEl)listEl.innerHTML=html;
+          if(modalList)modalList.innerHTML=html;
+        });
     }
 
-    window.sb
-      .from("rating")
-      .select("*")
-      .limit(10)
-      .then(function(res){
-        if(res.error){
-          countEl.textContent="Info";
-          listEl.innerHTML='<p style="margin:0;font-size:11px;color:var(--muted)">'+esc(res.error.message)+'</p>';
-          return;
-        }
-        renderUlasan(res.data);
-      });
+    if(trigger){
+      trigger.style.cursor="pointer";
+      trigger.style.textDecoration="underline";
+      trigger.title="Klik untuk lihat komentar ulasan";
+      trigger.onclick=function(){
+        muatUlasan();
+        if(sheet)sheet.classList.add("show");
+      };
+    }
+    if(closeBtn&&sheet){
+      closeBtn.onclick=function(){sheet.classList.remove("show")};
+      sheet.onclick=function(e){if(e.target===sheet)sheet.classList.remove("show")};
+    }
+
+    muatUlasan();
   })();
 
   // Data dari database (kalau Supabase aktif): harga, stok, rating, Top 3
