@@ -1,4 +1,4 @@
-Pages.pesanSaya={
+Pages["pesan-saya"]={
 html:`<div class="app">
   <div class="row" style="align-items:center;gap:10px">
     <div>
@@ -184,3 +184,4 @@ init:function(){
   }
   sinkronSupabase(true);
 }};
+Pages.pesanSaya=Pages["pesan-saya"];
