@@ -1,7 +1,7 @@
 window.Gambar=(function(){
   var EXT=["png","webp","jpg","jpeg"];
   var FILE={
-    "hero": "ICON MOCHI N LUCKCHUP/owner kak wulan.gif",
+    "hero": "ICON MOCHI N LUCKCHUP/ICON MOCHI/mochidubai.png",
     "mochi-marshmallow": "ICON MOCHI N LUCKCHUP/ICON MOCHI/marshmallowcream.png",
     "mochi-strawberry": "ICON MOCHI N LUCKCHUP/ICON MOCHI/strawberry.png",
     "mochi-mango": "ICON MOCHI N LUCKCHUP/ICON MOCHI/mochimango.png",
@@ -15,6 +15,7 @@ window.Gambar=(function(){
   function kandidat(nama,dir){
     var a=[];
     if(FILE[nama])a.push(FILE[nama]);
+    if(nama==="hero")a.push("ICON MOCHI N LUCKCHUP/ICON MOCHI/dubaichewy.png");
     if(nama.indexOf("lukchup-")===0){
       var buah=nama.slice(8);
       EXT.forEach(function(e){

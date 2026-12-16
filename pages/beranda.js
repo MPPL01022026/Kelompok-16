@@ -1,9 +1,10 @@
 Pages.beranda={
 html:`<div class="app">
-  <style>.brate .heroimg{height:auto;min-height:170px}.brate .heroimg img{width:100%;height:auto;max-height:240px;object-fit:contain;border-radius:16px}</style>
   <div class="row"><div class="eyebrow">Handmade dessert · Kedai Wulan</div><a class="bln" id="bLog" href="#/masuk">Masuk</a></div>
   <h1 class="bh1">Kecil, manis,<br><i>bikin bahagia.</i></h1>
-  <p class="lead">Mochi lembut dan lukchup penuh warna, dibuat segar dalam batch kecil untuk setiap momenmu.</p>
+ <div style="margin:10px 0 14px;border-radius:18px;overflow:hidden;background:#fff5f8;border:1.5px solid #f7c6d4;box-shadow:0 6px 18px rgba(230,81,117,.1)">
+  <img src="ICON%20MOCHI%20N%20LUCKCHUP/owner%20kak%20wulan.gif" alt="Owner Kedai Wulan" style="width:100%;height:auto;display:block" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='https://raw.githubusercontent.com/MPPL01022026/Kelompok-16/main/ICON%20MOCHI%20N%20LUCKCHUP/owner%20kak%20wulan.gif'}">
+</div>
   <a class="bbtn main" href="#/pesan">Pesan <span>➜</span></a>
   <a class="bbtn" href="#/racik">Racik sendiri</a>
 
