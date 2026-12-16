@@ -113,6 +113,14 @@ html:`<div class="app">
     <div class="chip2">Lembut di luar<br>Surprise di dalam</div>
   </div>
 
+  <div class="card" id="ulasanBox">
+    <div class="row" style="margin-bottom:8px">
+      <h2 style="margin:0;font-size:15px;font-weight:800">Ulasan Pelanggan</h2>
+      <span id="ulasanCount" style="font-size:11px;color:var(--muted)">Memuat...</span>
+    </div>
+    <div id="ulasanList"></div>
+  </div>
+
   <section class="top3" id="top3s">
     <small>PILIHAN PELANGGAN</small>
     <h2>Top 3 minggu ini</h2>
@@ -289,6 +297,60 @@ init:function(){
   function akun(){lg.textContent=Akun.sudah()?"Keluar":"Masuk";lg.setAttribute("href",Akun.sudah()?"#/beranda":"#/masuk")}
   lg.onclick=function(e){if(Akun.sudah()){e.preventDefault();Akun.keluar();akun();toast("Kamu sudah keluar")}};
   akun();draw();Cart.notif();
+
+  (function initDaftarUlasan(){
+    var listEl=$("ulasanList");
+    var countEl=$("ulasanCount");
+    if(!listEl||!countEl)return;
+
+    function esc(s){
+      return String(s||"").replace(/[&<>"']/g,function(c){
+        return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+      });
+    }
+
+    function renderUlasan(rows){
+      var arr=Array.isArray(rows)?rows:[];
+      countEl.textContent=arr.length?arr.length+" ulasan":"0 ulasan";
+      if(!arr.length){
+        listEl.innerHTML='<p style="margin:0;font-size:11px;color:var(--muted)">Belum ada ulasan yang tampil.</p>';
+        return;
+      }
+      listEl.innerHTML=arr.map(function(r){
+        var skor=Math.max(0,Math.min(5,Number(r.bintang||r.rating||0)));
+        var produk=r.untuk||r.produk||r.target||"";
+        var komentar=r.komentar||r.ulasan||"";
+        return (
+          '<div style="padding:8px 10px;border-radius:12px;background:var(--bg);margin-bottom:8px">'+
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px">'+
+              '<b style="color:#e0b100">'+"★".repeat(skor)+"☆".repeat(5-skor)+'</b>'+
+              '<span style="font-size:10px;color:var(--muted)">'+esc(produk)+'</span>'+
+            '</div>'+
+            (komentar?'<p style="margin:4px 0 0;font-size:11px;color:var(--ink)">'+esc(komentar)+'</p>':'')+
+          '</div>'
+        );
+      }).join("");
+    }
+
+    if(!window.sb){
+      renderUlasan([]);
+      return;
+    }
+
+    window.sb
+      .from("rating")
+      .select("*")
+      .limit(10)
+      .then(function(res){
+        if(res.error){
+          countEl.textContent="Info";
+          listEl.innerHTML='<p style="margin:0;font-size:11px;color:var(--muted)">'+esc(res.error.message)+'</p>';
+          return;
+        }
+        renderUlasan(res.data);
+      });
+  })();
+
   // Data dari database (kalau Supabase aktif): harga, stok, rating, Top 3
   if(window.sb){$("rrB").textContent="– ★";$("rrS").textContent="Memuat…";$("top3s").style.display="none"}
   Pesanan.produk().then(function(L){if(!L)return;L.forEach(function(r){var p=P[r.id];if(p)p[4]=r.harga;STOK[r.id]=r});draw()});
