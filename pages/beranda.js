@@ -5,6 +5,14 @@ html:`<div class="app">
  <div style="margin:10px 0 14px;border-radius:18px;overflow:hidden;background:#fff5f8;border:1.5px solid #f7c6d4;box-shadow:0 6px 18px rgba(230,81,117,.1)">
     <img src="ICON MOCHI N LUCKCHUP/owner-wulan.gif" alt="Owner Kedai Wulan" style="width:100%;height:auto;display:block">
   </div>
+  <div id="bgMusicBox" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin:0 0 14px;border-radius:16px;background:#fff5f8;border:1.5px solid #f7c6d4;box-shadow:0 4px 12px rgba(230,81,117,.08)">
+    <div style="min-width:0">
+      <div style="font-size:11px;font-weight:800;color:#be185d">🎵 Lagu Kedai Wulan</div>
+      <div id="bgMusicStatus" style="font-size:10px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Satu_Gigitan_Bahagia.mp3</div>
+    </div>
+    <button type="button" id="bgMusicBtn" style="flex-shrink:0;padding:7px 14px;border-radius:999px;border:none;background:#ec4899;color:#fff;font-weight:700;font-size:11px;cursor:pointer">Putar</button>
+    <audio id="bgAudio" src="Satu_Gigitan_Bahagia.mp3" loop preload="metadata"></audio>
+  </div>
   <a class="bbtn main" href="#/pesan">Pesan <span>➜</span></a>
   <a class="bbtn" href="#/racik">Racik sendiri</a>
 
@@ -119,6 +127,33 @@ html:`<div class="app">
   <div class="cartbar" id="cartbar" hidden><span id="cinfo"></span><button id="cbtn">Lihat keranjang ➜</button></div>
 </div>`,
 init:function(){
+  (function initBgMusic(){
+    var audioEl=document.getElementById("bgAudio");
+    var musicBtn=document.getElementById("bgMusicBtn");
+    var musicStatus=document.getElementById("bgMusicStatus");
+    if(!audioEl||!musicBtn)return;
+
+    musicBtn.onclick=function(){
+      if(audioEl.paused){
+        audioEl.play().then(function(){
+          musicBtn.textContent="Jeda";
+          if(musicStatus)musicStatus.textContent="Sedang diputar · Satu_Gigitan_Bahagia.mp3";
+        }).catch(function(){
+          if(musicStatus)musicStatus.textContent="Gagal memutar audio";
+        });
+      }else{
+        audioEl.pause();
+        musicBtn.textContent="Putar";
+        if(musicStatus)musicStatus.textContent="Dijeda · Satu_Gigitan_Bahagia.mp3";
+      }
+    };
+
+    audioEl.onended=function(){
+      musicBtn.textContent="Putar";
+      if(musicStatus)musicStatus.textContent="Satu_Gigitan_Bahagia.mp3";
+    };
+  })();
+
   (function initOverslide(){
     var wrap=document.getElementById("osBanner");
     var stage=document.getElementById("osStage");
