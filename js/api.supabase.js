@@ -14,7 +14,21 @@
   }).catch(function(){});
   sb.auth.onAuthStateChange(function(ev,s){sesi=s;if(!s)admin=false});
   function wa(n){var d=String(n||"").replace(/\D/g,"");return d.indexOf("0")===0?"62"+d.slice(1):d}
-  function nominalPesanan(o){
+
+  // Parsing tanggal aman: jika "YYYY-MM-DD", pakai waktu lokal jam 12:00 agar tidak geser hari
+  function parseTanggalAman(val,fallback){
+    if(!val)return fallback||new Date();
+    if(val instanceof Date)return isNaN(val.getTime())?(fallback||new Date()):val;
+    var s=String(val).trim();
+    if(/^\d{4}-\d{2}-\d{2}$/.test(s)){
+      var p=s.split("-");
+      return new Date(Number(p[0]),Number(p[1])-1,Number(p[2]),12,0,0,0);
+    }
+    var d=new Date(s);
+    return isNaN(d.getTime())?(fallback||new Date()):d;
+  }
+
+  function nominalPesanan(o,hargaProdukMap){
     var tot=Number(o.total)||0;
     if(tot>0)return tot;
     var bayar=Number(o.bayar_sekarang)||0;
@@ -24,14 +38,21 @@
     it.forEach(function(i){
       var jml=Number(i.jumlah)||1;
       var hrg=Number(i.harga||i.harga_satuan||i.subtotal||0);
-      if(i.subtotal&&!i.harga&&!i.harga_satuan)sum+=Number(i.subtotal)||0;
-      else sum+=hrg*jml;
+      if(i.subtotal&&!i.harga&&!i.harga_satuan){
+        sum+=Number(i.subtotal)||0;
+      }else if(hrg>0){
+        sum+=hrg*jml;
+      }else if(hargaProdukMap){
+        var hMaster=hargaProdukMap[i.produk_id]||hargaProdukMap[i.nama]||0;
+        sum+=Number(hMaster)*jml;
+      }
     });
     return sum;
   }
+
   function peta(o){
-    var it=o.pesanan_item||[],jml=0;it.forEach(function(i){jml+=i.jumlah});
-    var cash=o.metode_bayar==="Cash",bayar=o.bayar_sekarang||0,tot=nominalPesanan(o);
+    var it=o.pesanan_item||[],jml=0;it.forEach(function(i){jml+=Number(i.jumlah)||0});
+    var cash=o.metode_bayar==="Cash",bayar=Number(o.bayar_sekarang)||0,tot=nominalPesanan(o,null);
     var c={id:o.id,no:o.nomor,name:o.nama,wa:wa(o.whatsapp),box:jml,
       flavors:it.map(function(i){return i.nama+(i.jumlah>1?" ×"+i.jumlah:"")}),
       date:o.tanggal_ambil,time:o.jam_ambil,pay:o.metode_bayar==="Qris"?"QRIS":o.metode_bayar,
@@ -42,6 +63,7 @@
       if(o.waktu_transfer)c.selisih=Math.round((new Date(o.dibuat_pada)-new Date(o.waktu_transfer))/60000)}
     return c;
   }
+
   function awalMinggu(d){
     var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());
     var hari=x.getDay(); // 0=Min, 1=Sen, ...
@@ -50,8 +72,31 @@
     x.setHours(0,0,0,0);
     return x;
   }
+
+  function ambilHargaProduk(){
+    if(!sb.from)return Promise.resolve({});
+    return sb.from("produk").select("*").then(function(r){
+      if(r.error||!Array.isArray(r.data))return {};
+      var map={};
+      r.data.forEach(function(p){
+        var h=Number(p.harga||p.harga_satuan||p.price||0);
+        if(h>0){
+          if(p.id)map[p.id]=h;
+          if(p.nama)map[p.nama]=h;
+        }
+      });
+      return map;
+    }).catch(function(){return {}});
+  }
+
   function hitungRingkasanLokal(){
-    return sb.from("pesanan").select("*, pesanan_item(*)").order("dibuat_pada",{ascending:false}).limit(300).then(cek).then(function(rows){
+    return Promise.all([
+      sb.from("pesanan").select("*, pesanan_item(*)").order("dibuat_pada",{ascending:false}).limit(300).then(cek),
+      ambilHargaProduk()
+    ]).then(function(res){
+      var rows=res[0]||[];
+      var hargaProdukMap=res[1]||{};
+
       var sekarang=new Date();
       var awalIni=awalMinggu(sekarang);
       var akhirIni=new Date(awalIni);akhirIni.setDate(akhirIni.getDate()+7);
@@ -65,11 +110,9 @@
       rows.forEach(function(o){
         var st=String(o.status||"").toLowerCase();
         var isBatal=st.indexOf("batal")>=0||o.status_bayar==="ditolak"||o.status_bayar==="kedaluwarsa";
-        var tglStr=o.dibuat_pada||o.tanggal_ambil;
-        var dt=tglStr?new Date(tglStr):sekarang;
-        if(isNaN(dt.getTime()))dt=sekarang;
+        var dt=parseTanggalAman(o.dibuat_pada||o.tanggal_ambil,sekarang);
 
-        var nil=isBatal?0:nominalPesanan(o);
+        var nil=isBatal?0:nominalPesanan(o,hargaProdukMap);
         var inIni=dt>=awalIni&&dt<akhirIni;
         var inLalu=dt>=awalLalu&&dt<awalIni;
 
@@ -115,6 +158,7 @@
       };
     });
   }
+
   window.Api=Object.assign({},dasar,{
     DEMO:false,demoLogin:"",
     sudahLogin:function(){return !!sesi&&admin},
