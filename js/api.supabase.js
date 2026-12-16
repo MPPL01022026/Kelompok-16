@@ -3,6 +3,12 @@
   if(!window.sb)return;
   var admin=false,sesi=null,dasar=window.Api||{};
   var EMOJI={"m-dubai":"🍪","m-marshmallow":"🍡","m-strawberry":"🍓","m-mango":"🥭","m-redvelvet":"🍰","m-strawberryjam":"🍫","m-oreo":"🍪",jagung:"🌽",pisang:"🍌",alpukat:"🥑",strawberry:"🍓",peach:"🍑",leci:"🍒",cabai:"🌶️"};
+  var NAMA_PRODUK={
+    "m-dubai":"Mochi Dubai","m-marshmallow":"Mochi Marshmallow","m-strawberry":"Mochi Strawberry",
+    "m-mango":"Mochi Mango","m-redvelvet":"Mochi Red Velvet","m-strawberryjam":"Mochi Strawberry Jam","m-oreo":"Mochi Oreo",
+    "jagung":"Lukchup Jagung","pisang":"Lukchup Pisang","alpukat":"Lukchup Alpukat",
+    "strawberry":"Lukchup Strawberry","peach":"Lukchup Peach","leci":"Lukchup Leci","cabai":"Lukchup Cabai"
+  };
   function ymd(n){var x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+"-"+("0"+(x.getMonth()+1)).slice(-2)+"-"+("0"+x.getDate()).slice(-2)}
   function cek(r){if(r.error)throw new Error(r.error.message||"Gagal");return r.data}
   function cekAdmin(){return sb.rpc("is_admin").then(function(r){admin=!r.error&&r.data===true;return admin})}
@@ -15,7 +21,6 @@
   sb.auth.onAuthStateChange(function(ev,s){sesi=s;if(!s)admin=false});
   function wa(n){var d=String(n||"").replace(/\D/g,"");return d.indexOf("0")===0?"62"+d.slice(1):d}
 
-  // Parsing tanggal aman: jika "YYYY-MM-DD", pakai waktu lokal jam 12:00 agar tidak geser hari
   function parseTanggalAman(val,fallback){
     if(!val)return fallback||new Date();
     if(val instanceof Date)return isNaN(val.getTime())?(fallback||new Date()):val;
@@ -29,9 +34,9 @@
   }
 
   function nominalPesanan(o,hargaProdukMap){
-    var tot=Number(o.total)||0;
+    var tot=Number(o.total||o.total_harga||0);
     if(tot>0)return tot;
-    var bayar=Number(o.bayar_sekarang)||0;
+    var bayar=Number(o.bayar_sekarang||o.nominal||0);
     if(bayar>0)return bayar;
     var it=o.pesanan_item||[];
     var sum=0;
@@ -50,23 +55,34 @@
     return sum;
   }
 
-  function peta(o){
-    var it=o.pesanan_item||[],jml=0;it.forEach(function(i){jml+=Number(i.jumlah)||0});
-    var cash=o.metode_bayar==="Cash",bayar=Number(o.bayar_sekarang)||0,tot=nominalPesanan(o,null);
-    var c={id:o.id,no:o.nomor,name:o.nama,wa:wa(o.whatsapp),box:jml,
-      flavors:it.map(function(i){return i.nama+(i.jumlah>1?" ×"+i.jumlah:"")}),
+  function peta(o,hargaProdukMap){
+    var it=o.pesanan_item||[],jml=0;
+    it.forEach(function(i){jml+=Number(i.jumlah)||0});
+    var flavors=it.map(function(i){
+      var nm=(i.nama&&i.nama!=="Item Pesanan")?i.nama:(NAMA_PRODUK[i.produk_id]||i.varian||i.isi||i.nama||"Item Pesanan");
+      var extra=(i.varian&&i.varian!==nm)?" ("+i.varian+")":((i.detail&&i.detail!==nm)?" ("+i.detail+")":"");
+      return nm+extra+(i.jumlah>1?" ×"+i.jumlah:"");
+    });
+    var cash=o.metode_bayar==="Cash";
+    var tot=nominalPesanan(o,hargaProdukMap||null);
+    var bayarRaw=Number(o.bayar_sekarang||o.nominal||o.jumlah_bayar||0);
+    var bayar=cash?0:(bayarRaw>0?bayarRaw:(o.dp_wajib?Math.ceil(tot/2):tot));
+    var waktuTf=o.waktu_transfer||o.paid_at||((o.bukti_path||o.status_bayar==="verifikasi"||o.status_bayar==="terbayar"||o.status_bayar==="dp")?(o.diubah_pada||o.updated_at||o.dibuat_pada):null);
+    var noWa=wa(o.whatsapp||o.no_wa||o.no_hp||o.telepon||"");
+    var c={id:o.id,no:o.nomor,name:o.nama,wa:noWa,box:jml,
+      flavors:flavors,
       date:o.tanggal_ambil,time:o.jam_ambil,pay:o.metode_bayar==="Qris"?"QRIS":o.metode_bayar,
       payStatus:o.status_bayar,status:o.status,total:tot,dpRequired:o.dp_wajib,po:o.po,
-      tx:o.nomor,paidAt:o.waktu_transfer,dikirim:o.dibuat_pada,alasan:o.alasan,buktiPath:o.bukti_path,
-      catatan:o.catatan,bayar:cash?0:bayar,sisa:cash?tot:Math.max(0,tot-bayar)};
+      tx:o.nomor,paidAt:waktuTf,dikirim:o.dibuat_pada,alasan:o.alasan,buktiPath:o.bukti_path,
+      catatan:o.catatan,bayar:bayar,sisa:cash?tot:Math.max(0,tot-bayar)};
     if(o.dibuat_pada){c.deadline=new Date(o.dibuat_pada).getTime()+15*60000;
-      if(o.waktu_transfer)c.selisih=Math.round((new Date(o.dibuat_pada)-new Date(o.waktu_transfer))/60000)}
+      if(waktuTf)c.selisih=Math.round((new Date(o.dibuat_pada)-new Date(waktuTf))/60000)}
     return c;
   }
 
   function awalMinggu(d){
     var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());
-    var hari=x.getDay(); // 0=Min, 1=Sen, ...
+    var hari=x.getDay();
     var selisih=hari===0?-6:1-hari;
     x.setDate(x.getDate()+selisih);
     x.setHours(0,0,0,0);
@@ -127,7 +143,7 @@
 
           var it=o.pesanan_item||[];
           it.forEach(function(i){
-            var key=i.nama||"Item Pesanan";
+            var key=(i.nama&&i.nama!=="Item Pesanan")?i.nama:(NAMA_PRODUK[i.produk_id]||i.nama||"Item Pesanan");
             produkMap[key]=(produkMap[key]||0)+(Number(i.jumlah)||1);
           });
         }else if(inLalu&&!isBatal){
@@ -183,7 +199,10 @@
     pesanan:function(filter){
       var q=sb.from("pesanan").select("*, pesanan_item(*)").order("dibuat_pada",{ascending:false}).limit(100);
       if(filter==="hari")q=q.eq("tanggal_ambil",ymd(0));else if(filter==="besok")q=q.eq("tanggal_ambil",ymd(1));
-      return q.then(cek).then(function(L){return L.map(peta)});
+      return Promise.all([q.then(cek),ambilHargaProduk()]).then(function(res){
+        var L=res[0]||[],hargaMap=res[1]||{};
+        return L.map(function(o){return peta(o,hargaMap)});
+      });
     },
     ubahStatus:function(id,s){return sb.from("pesanan").update({status:s}).eq("id",id).then(cek).then(function(){return true})},
     konfirmasiBayar:function(id){

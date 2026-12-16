@@ -32,7 +32,7 @@ html:`<header class="ad-head">
 </div></div>`,
 init:function(){
   function $(i){return document.getElementById(i)}
-  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&","<":"<",">":">",'"':"""}[c]})}
   function rp(n){return "Rp "+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,".")}
   var M=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"],t=new Date(),f="semua",cur=null,armed=null,armedDone=null;
   $("kpDate").textContent="Hari ini, "+t.getDate()+" "+M[t.getMonth()]+" "+t.getFullYear();
@@ -48,9 +48,11 @@ init:function(){
   function load(){Api.pesanan(f).then(function(L){
     if(!L.length){$("kpList").innerHTML='<div class="kp-empty">🍡<b>Belum ada pesanan</b><span>Pesanan dari pelanggan akan muncul di sini.</span></div>';return}
     $("kpList").innerHTML=L.map(function(o){var s=ST[o.status],p=PAY[o.payStatus],cash=o.pay==="Cash",aktif=o.status==="menunggu"||o.status==="diproses";
-      return '<div class="kp-card" data-id="'+o.id+'"><div class="kp-top"><div class="kp-av">'+esc(ini(o.name))+'</div><a class="kp-wa" href="https://wa.me/'+esc(o.wa)+'" target="_blank" rel="noopener" aria-label="WhatsApp '+esc(o.name)+'">📞</a><span class="kp-pay '+p[1]+'">'+p[0]+'</span></div>'
+      var waBtn=o.wa?'<a class="kp-wa" href="https://wa.me/'+esc(o.wa)+'" target="_blank" rel="noopener" aria-label="WhatsApp '+esc(o.name)+'" style="width:auto;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;text-decoration:none">📞 '+esc(o.wa)+'</a>':'<span class="kp-wa" style="width:auto;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;font-size:12px;opacity:.65">📞 Tanpa no. HP</span>';
+      return '<div class="kp-card" data-id="'+o.id+'"><div class="kp-top"><div class="kp-av">'+esc(ini(o.name))+'</div>'+waBtn+'<span class="kp-pay '+p[1]+'">'+p[0]+'</span></div>'
       +'<div class="row kp-id"><span>Pesanan #'+esc(o.no)+' · '+esc(o.name)+(o.po?'<em class="kp-po">PO</em>':'')+'</span><b>'+o.box+' box</b></div>'
       +'<div class="kp-chips">'+o.flavors.map(function(x){return '<span><i style="background:'+(DOT[x]||"#999")+'"></i>'+esc(x)+'</span>'}).join("")+'</div>'
+      +(o.catatan?'<div class="kp-pick">📝 '+esc(o.catatan)+'</div>':'')
       +'<div class="kp-pick">🕒 Pickup '+tgl(o.date)+' · '+esc(o.time)+'</div>'
       +(o.payStatus==="verifikasi"&&o.deadline?'<div class="kp-sla" data-d="'+o.deadline+'"></div>':'')
       +(o.dpRequired?'<div class="kp-pick">💳 DP 50% '+rp(o.bayar)+' · sisa '+rp(o.sisa)+' saat pickup</div>':'')
@@ -71,10 +73,11 @@ init:function(){
     cur=o;
     $("bkImg").hidden=true;$("bkImg").removeAttribute("src");document.querySelector(".bk-rc").style.display="";
     if(o.buktiPath&&Api.buktiUrl){Api.buktiUrl(o.buktiPath).then(function(u){if(u&&cur===o){$("bkImg").src=u;$("bkImg").hidden=false;document.querySelector(".bk-rc").style.display="none"}})}
-    var st=o.payStatus,nama=o.pay.charAt(0)+o.pay.slice(1).toLowerCase(),nominal=rp(o.bayar)+(o.dpRequired?" (DP 50%)":"");
+    var st=o.payStatus,nama=o.pay.charAt(0)+o.pay.slice(1).toLowerCase(),jmlBayar=Number(o.bayar||o.total||0),nominal=rp(jmlBayar)+(o.dpRequired?" (DP 50%)":"");
     $("bkT").textContent="Bukti "+nama;$("bkS").textContent="Pesanan #"+o.no+" • "+o.name;
-    $("bkM").textContent=o.pay+" Payment";$("bkTot").textContent=rp(o.bayar);$("bkNom").textContent=nominal;
-    $("bkMer").textContent=SHOP.name;$("bkMet").textContent=o.pay;$("bkTx").textContent=o.tx||"-";$("bkBar").textContent="*"+(o.tx||"")+"*";$("bkWkt").textContent=o.paidAt?wkt(o.paidAt):"-";
+    $("bkM").textContent=o.pay+" Payment";$("bkTot").textContent=rp(jmlBayar);$("bkNom").textContent=nominal;
+    $("bkMer").textContent=SHOP.name;$("bkMet").textContent=o.pay;$("bkTx").textContent=o.tx||"-";$("bkBar").textContent="*"+(o.tx||"")+"*";
+    $("bkWkt").textContent=o.paidAt?wkt(o.paidAt):"-";
     if(o.selisih!=null){var oke=o.selisih<=30&&o.selisih>=0;$("bkSel").textContent="Transfer "+o.selisih+" menit sebelum pesanan dikirim "+(oke?"✓ (batas 30 menit)":"✗ melewati batas 30 menit");$("bkSel").className="bk-sel "+(oke?"ok":"bad")}else{$("bkSel").textContent="";$("bkSel").className="bk-sel"}
     var tone=st==="verifikasi"?"wait":(st==="ditolak"||st==="kedaluwarsa")?"bad":"";
     $("bkRes").className="bk-res "+tone;
