@@ -1,3 +1,27 @@
+function formatStatusCustomer(st){
+  var s=String(st||"menunggu").toLowerCase().trim();
+  if(s==="diproses"||s==="sedang diproses"||s==="sedang_diproses"||s==="proses"){
+    return {label:"Sedang Diproses",bg:"#fef3c7",color:"#b45309",border:"#fcd34d"};
+  }
+  if(s==="selesai"||s==="done"){
+    return {label:"Selesai",bg:"#dcfce7",color:"#15803d",border:"#86efac"};
+  }
+  if(s==="batal"||s==="dibatalkan"||s==="cancelled"||s==="canceled"){
+    return {label:"Dibatalkan",bg:"#fee2e2",color:"#b91c1c",border:"#fca5a5"};
+  }
+  return {label:"Menunggu",bg:"#fce7f3",color:"#be185d",border:"#f9a8d4"};
+}
+
+function formatHargaAman(val){
+  if(typeof val==="number"){
+    return typeof formatRupiah==="function"?formatRupiah(val):("Rp "+val.toLocaleString("id-ID"));
+  }
+  var num=Number(String(val||"").replace(/[^\d.-]/g,""));
+  if(num>0&&typeof formatRupiah==="function")return formatRupiah(num);
+  if(num>0)return "Rp "+num.toLocaleString("id-ID");
+  return val||"Rp 0";
+}
+
 function petaRowSupabase(r){
   var items=Array.isArray(r.pesanan_item)?r.pesanan_item:[];
   var ringkas=items.map(function(i){return (i.nama||"Item")+(Number(i.jumlah)>1?" ×"+i.jumlah:"")}).join(", ");
@@ -7,7 +31,7 @@ function petaRowSupabase(r){
     tanggal:r.tanggal_ambil||"-",
     jam:r.jam_ambil||"",
     metode:r.metode_bayar==="Qris"?"QRIS":(r.metode_bayar||"-"),
-    total:typeof formatRupiah==="function"?formatRupiah(r.total):(r.total||0),
+    total:formatHargaAman(r.total),
     ringkas:ringkas,
     catatan:r.catatan||""
   };
@@ -85,26 +109,31 @@ function sinkronSupabase(beriToast){
         var match=mapRow[String(item.nomor)];
         if(!match)return item;
         var mapped=petaRowSupabase(match);
-        if(match.status&&String(match.status).toLowerCase()!==String(item.status||"").toLowerCase()){
+        var lamaInfo=formatStatusCustomer(item.status);
+        var baruInfo=formatStatusCustomer(match.status);
+
+        if(String(match.status||"").toLowerCase()!==String(item.status||"").toLowerCase()){
           adaPerubahan=true;
-          var labelBaru=mapped.status;
           var notifs=bacaNotif();
           notifs.unshift({
             nomor:item.nomor,
-            status:labelBaru,
+            status:baruInfo.label,
             waktu:new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})
           });
           simpanNotif(notifs.slice(0,20));
-          ringkasPerubahan.push("#"+item.nomor+" → "+labelBaru);
+          ringkasPerubahan.push("#"+item.nomor+" → "+baruInfo.label);
         }
+
+        var hargaBaru=formatHargaAman(match.total);
         return Object.assign({},item,{
           status:match.status||item.status,
           catatan:match.catatan||item.catatan,
-          total:Number(match.total)>0&&typeof formatRupiah==="function"?formatRupiah(match.total):item.total,
+          total:(hargaBaru!=="Rp 0"?hargaBaru:formatHargaAman(item.total)),
           tanggal:mapped.tanggal!=="-"?mapped.tanggal:item.tanggal,
           jam:mapped.jam||item.jam,
           metode:mapped.metode!=="-"?mapped.metode:item.metode,
-          ringkas:mapped.ringkas||item.ringkas
+          ringkas:mapped.ringkas||item.ringkas,
+          _labelStatus:lamaInfo.label!==baruInfo.label?baruInfo.label:item._labelStatus
         });
       });
 
@@ -152,7 +181,6 @@ Pages["pesan-saya"]={
   init:function(){
     function $(id){return document.getElementById(id)}
 
-    // Jika objek Akun aktif dan belum login, arahkan ke halaman masuk
     if(window.Akun&&typeof Akun.sudah==="function"&&!Akun.sudah()){
       Akun.balik="#/pesan-saya";
       location.hash="#/masuk";
@@ -189,7 +217,7 @@ Pages["pesan-saya"]={
         if(notifs.length>0){
           notifBox.style.display="block";
           notifBox.innerHTML=notifs.slice(0,5).map(function(n){
-            return '<div style="padding:8px 12px;margin-bottom:6px;border-radius:12px;background:#fdf2f8;border:1px solid #fbcfe8;font-size:12px;color:#9d174d"><b>#'+(n.nomor||"-")+'</b> → '+(n.status||"Diperbarui")+(n.waktu?' <span style="opacity:.7">('+n.waktu+')</span>':'')+'</div>';
+            return '<div style="padding:8px 12px;margin-bottom:6px;border-radius:12px;background:#fdf2f8;border:1px solid #fbcfe8;font-size:12px;color:#9d174d"><b>#'+(n.nomor||"-")+'</b> → <b>'+(n.status||"Diperbarui")+'</b>'+(n.waktu?' <span style="opacity:.7">('+n.waktu+')</span>':'')+'</div>';
           }).join("");
         }else{
           notifBox.style.display="none";
@@ -204,17 +232,18 @@ Pages["pesan-saya"]={
         }
         listEl.innerHTML=daftar.map(function(item){
           var no=item.nomor||"-";
-          var st=item.status||"menunggu";
+          var info=formatStatusCustomer(item.status);
           var tgl=[item.tanggal,item.jam].filter(Boolean).join(" · ");
-          return '<div style="padding:12px 14px;margin-bottom:10px;border-radius:16px;background:#fff;border:1.5px solid #fbcfe8;box-shadow:0 4px 12px rgba(236,72,153,.08)">'
+          var totalTampil=formatHargaAman(item.total);
+          return '<div style="padding:12px 14px;margin-bottom:10px;border-radius:16px;background:#fff;border:1.5px solid '+info.border+';box-shadow:0 4px 12px rgba(236,72,153,.08)">'
             +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">'
             +'<b style="font-size:14px;color:#831843">Pesanan #'+no+'</b>'
-            +'<span style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:#fce7f3;color:#be185d">'+st+'</span>'
+            +'<span style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:'+info.bg+';color:'+info.color+'">'+info.label+'</span>'
             +'</div>'
             +(item.ringkas?'<div style="font-size:12px;color:#374151;margin-bottom:4px">'+item.ringkas+'</div>':'')
             +'<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#6b7280">'
             +'<span>'+(tgl||"-")+'</span>'
-            +'<b style="color:#be185d">'+(item.total||"")+'</b>'
+            +'<b style="color:#be185d">'+totalTampil+'</b>'
             +'</div>'
             +'</div>';
         }).join("");
@@ -241,11 +270,22 @@ Pages["pesan-saya"]={
       };
     }
 
-    renderTampilan();
-    var awal=sinkronSupabase(false);
-    if(awal&&typeof awal.then==="function"){
-      awal.then(renderTampilan);
+    function jalankanSinkron(){
+      renderTampilan();
+      var p=sinkronSupabase(false);
+      if(p&&typeof p.then==="function"){
+        p.then(renderTampilan);
+      }
     }
+
+    var onVis=function(){
+      if(!document.hidden&&location.hash==="#/pesan-saya"){
+        jalankanSinkron();
+      }
+    };
+    document.addEventListener("visibilitychange",onVis);
+
+    jalankanSinkron();
   }
 };
 
