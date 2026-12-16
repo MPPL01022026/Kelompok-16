@@ -43,7 +43,7 @@ html:`<div class="app">
     <label class="lbl" for="nt">Catatan Khusus</label>
     <textarea class="fld" id="nt" rows="3" placeholder="Contoh: tulisan di box, alergi, dll."></textarea>
     <div class="note"><b>Khusus Mochi Dubai</b> tersedia untuk pengambilan hari Jumat. Pesan paling lambat Rabu pukul 18.00.</div>
-    <div class="map"><div class="mapbg"></div><div class="mpin">📍</div><div class="mcap"><b>Titik pickup Kedai Wulan</b><a id="mapLink" href="#" target="_blank" rel="noopener">Buka Maps ↗</a></div></div>
+    <div class="map"><div class="mapbg"></div><div class="mpin">📍</div><div class="mcap"><b>Titik pickup Kedai Wulan</b><a id="mapLink" href="https://maps.app.goo.gl/kzM7FFPwKKhsdMau8" target="_blank" rel="noopener noreferrer">Buka Maps ↗</a></div></div>
     <div class="err" id="e-sched"></div>
   </div>
 
@@ -119,7 +119,7 @@ init:function(){
     aturJadwal();
     gambar();
   }
-  $("mapLink").href=SHOP.maps;
+  $("mapLink").href=(window.SHOP&&SHOP.maps)||"https://maps.app.goo.gl/kzM7FFPwKKhsdMau8";
   var BATAS_JAM=14;
   function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
   function hariKe(n){var d=new Date();d.setDate(d.getDate()+n);return d}

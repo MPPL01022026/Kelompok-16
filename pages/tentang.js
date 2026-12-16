@@ -41,9 +41,9 @@ html:`<div class="app">
 
   <div class="card tg-contact">
     <div class="tg-row"><span class="tg-ic">📍</span><div><b>Self Pick up Only</b><span>Tidak tersedia layanan delivery</span></div></div>
-    <a class="tg-map" id="tgMap" target="_blank" rel="noopener"><div class="mapbg"></div><div class="mpin">📍</div><div class="mcap"><b>Titik pickup Kedai Wulan</b><span>Buka Maps ↗</span></div></a>
+    <a class="tg-map" id="tgMap" href="https://maps.app.goo.gl/kzM7FFPwKKhsdMau8" target="_blank" rel="noopener noreferrer"><div class="mapbg"></div><div class="mpin">📍</div><div class="mcap"><b>Titik pickup Kedai Wulan</b><span>Buka Maps ↗</span></div></a>
     <div class="tg-row"><span class="tg-ic">💬</span><div><b id="tgPhone"></b><span>Jika ada pertanyaan. Balasan tercepat di jam operasional</span></div></div>
-    <a class="btnlink" id="tgWa" target="_blank" rel="noopener">Chat WhatsApp ➜</a>
+    <a class="btnlink" id="tgWa" target="_blank" rel="noopener noreferrer">Chat WhatsApp ➜</a>
   </div>
 
   <footer class="tg-foot">
@@ -56,7 +56,8 @@ init:function(){
   document.getElementById("tgBrand").textContent=SHOP.brand;
   document.getElementById("tgHero").innerHTML='<img class="pic" alt="Dubai Chewy Cookie" src="ICON MOCHI N LUCKCHUP/ICON MOCHI/mochidubai.png" onerror="if(!this.dataset.t){this.dataset.t=1;this.src=\'ICON MOCHI N LUCKCHUP/ICON MOCHI/dubaichewy.png\'}else{this.outerHTML=\'🍪\'}">';
   document.getElementById("tgMochiImg").innerHTML='<img class="pic" alt="Mochi Kedai Wulan" src="ICON MOCHI N LUCKCHUP/ICON MOCHI/mochi.jpg" style="width:100%;height:100%;object-fit:cover;object-position:center 75%;display:block" onerror="this.outerHTML=\'🍡🍡\'">';
-  document.getElementById("tgMap").href=SHOP.maps;
+  var tgMap=document.getElementById("tgMap");
+  if(tgMap)tgMap.href=(window.SHOP&&SHOP.maps)||"https://maps.app.goo.gl/kzM7FFPwKKhsdMau8";
   document.getElementById("tgPhone").textContent=SHOP.phone;
   document.getElementById("tgWa").href="https://wa.me/"+SHOP.wa+"?text="+encodeURIComponent("Halo Kedai Wulan, saya mau tanya...");
 }};
